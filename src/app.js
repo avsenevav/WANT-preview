@@ -26,26 +26,33 @@ const furnitureLayers={"1": "./assets/391432187252cb4e.webp", "5": "./assets/fa9
 function layeredHome(key){const k=room+'_'+key;const ids=Object.values(s.furniture||{}).filter(id=>furnitureLayers[id]);return `<div class="home-photo layered"><img src="${roomAssets[k]}" alt="Интерьер">${room==='living'?ids.map(id=>`${furniturePatches[k]?.[id]?`<img class="overlay" src="${furniturePatches[k][id]}" alt="">`:''}<img class="overlay" src="${furnitureLayers[id]}" alt="">`).join(''):''}</div>`}function render(){sync();$('instant').checked=s.cart.length>0&&s.cart.every(instantFor); $('balance').textContent=money(s.balance);$('nav').innerHTML=[['discover','⌖','Магазин'],['cart','▢','Корзина'+(s.cart.length?' · '+s.cart.length:'')],['orders','◷','Заказы'+(s.orders.some(o=>o.end<=Date.now())?' • '+s.orders.filter(o=>o.end<=Date.now()).length:s.orders.length?' · '+s.orders.length:'')],['owned','◇','Мои вещи'],['garage','⚙','Гараж'],['home','⌂','Дом']].map(([p,i,n])=>`<button class="${page===p?'active':''}" onclick="go('${p}')"><span>${navIcon(p)}</span>${n}</button>`).join('');let html='';if(page==='discover'){const p=current();html=`<div class="line"><div><div class="muted">+250 000 ₽ ежедневно</div></div></div><div class="chips">${['Все','Интерьер','Авто','Мото','Гаджеты','Аксессуары','Одежда','Обувь','Виды из окна'].map(c=>`<button class="chip ${c===cat?'active':''}" onclick="category('${c}')">${c}</button>`).join('')}</div>`;if(p){html+=`<article class="card" id="product"><div class="stamp" id="stamp"></div><div class="photo"><div class="fallback">${p.emoji}</div>${photo(p)}<span class="pill">${p.cat} · Виртуальный товар</span></div><div class="info"><div class="brand">${p.brand}</div><h2 style="margin-top:8px">${p.name}</h2><div style="margin-top:5px">${p.type}</div><p class="muted">${p.desc}</p><small><a style="color:#ead3a5" href="${p.source}" target="_blank" rel="noopener">${p.slot?'Модель / аксессуары (цена оценочная)':'Источник / сайт бренда'}</a></small><div class="line"><div class="price">${money(p.price)}</div><small>0 ₽ реальных</small></div></div></article><div class="actions"><button class="skip" onclick="choose(false)" aria-label="Пропустить">×</button><button class="gold" onclick="choose(true)">＋ В корзину</button></div><div class="progress">${data.filter(x=>cat==='Все'||x.cat===cat).map(x=>`<i class="${x.id===p.id||s.seen.includes(x.id)?'on':''}"></i>`).join('')}</div><div class="notice">Свайп влево — пропустить · вправо — в корзину</div>`}else html+=`<div class="empty"><h2>Все товары просмотрены</h2><p>Загляни в корзину или начни просмотр заново.</p><button class="gold wide" onclick="go('cart')">В корзину</button><button class="chip" style="margin-top:12px" onclick="s.seen=[];s.history=[];save();render()">Повторить просмотр</button></div>`}else if(page==='cart'){const list=data.filter(p=>s.cart.includes(p.id)),total=list.reduce((a,p)=>a+cost(p),0);html=`<h1>Твоя корзина</h1><div class="muted">${list.length} предметов</div>`+(list.length?`<div class="summary"><label><input type="checkbox" ${list.every(p=>instantFor(p.id))?'checked':''} onchange="allFast(this.checked)"> Мгновенная доставка для всех</label></div>`+list.map(p=>item(p,true)+(`<div class="delivery"><label><input type="checkbox" ${instantFor(p.id)?'checked':''} onchange="toggleFast(${p.id})"> Мгновенная доставка</label><label><input type="checkbox" ${premium(p)?'checked':''} ${instantFor(p.id)?'disabled':''} onchange="togglePremium(${p.id})"> Премиум · ${money(fee(p))} · вдвое быстрее</label></div>`)).join('')+`<div class="summary"><div class="line"><span class="muted">Стоимость</span>${money(list.reduce((a,p)=>a+p.price,0))}</div><div class="line"><span class="muted">Доставка</span>${money(total-list.reduce((a,p)=>a+p.price,0))}</div><hr style="border:0;border-top:1px solid #444"><div class="line"><strong>Итого</strong><span class="price">${money(total)}</span></div><div class="line"><small>Баланс после покупки</small>${money(s.balance-total)}</div>${total>s.balance?'<p style="color:#efa0a0">Недостаточно виртуальных рублей</p>':''}<button class="gold wide" onclick="checkout()" ${total>s.balance?'disabled':''}>Оформить покупку</button><div class="notice">Реальные деньги не списываются</div></div>`:`<div class="empty"><h2>Корзина пуста</h2><p>Найди что-нибудь особенное.</p><button class="gold wide" onclick="go('discover')">К покупкам</button></div>`)}else if(page==='success'){html=`<div class="success"><div class="check">✓</div><h1>Заказ оформлен!</h1><p class="muted">Отслеживайте статус во вкладке «Заказы»</p><div class="summary"><div class="line">Предметов <strong>${receipt.count}</strong></div><div class="line">Виртуальные расходы <strong>${money(receipt.total)}</strong></div><p class="muted">Реальные расходы</p><div class="price" style="font-size:42px">0 ₽</div></div><button class="gold wide" onclick="go('orders')">Отследить заказ</button><button class="chip" style="margin-top:15px" onclick="go('discover')">Продолжить шопинг</button></div>` }else if(page==='orders'){html='<h1>Мои заказы</h1><p class="muted">Виртуальная доставка · без реальных отправлений</p>'+ (s.orders.length?s.orders.map(o=>{const p=data.find(x=>x.id===o.id),f=Math.min(1,(Date.now()-o.start)/(o.end-o.start));if(o.end<=Date.now())return `<div class="summary ready">${item(p,false)}<p style="color:#ead3a5">✓ Готов к получению</p><button class="gold wide" onclick="claim(${o.id})">Забрать заказ</button></div>`;return `<div class="summary">${item(p,false)}<small>${o.premium?'Премиум-доставка':'Обычная доставка'}</small><div class="line"><strong>${f<.25?'Комплектуется':f<.75?'В пути':'Скоро прибудет'}</strong><span>${eta(o)}</span></div><div style="height:5px;background:#444;border-radius:8px;margin-top:12px"><div style="height:100%;width:${Math.max(0,f)*100}%;background:#ead3a5;border-radius:8px"></div></div>${!o.premium?`<button class="chip wide" onclick="accelerate(${o.id})" ${s.balance<fee(p)?'disabled':''}>Ускорить · ${money(fee(p))}</button>`:''}<button class="chip wide" onclick="cancelOrder(${o.id})">Отменить заказ · штраф 5%</button></div>`}).join(''):'<div class="empty">Нет заказов в пути</div>')+'<button class="gold wide" onclick="go(\'owned\')">Полученные вещи</button>';}else if(page==='garage'){html=transportBar()+ (transport==='moto'||transport==='auto'?newGarage():`<div class="empty"><h2>${transportNames[transport]}</h2><div class="bike-photo"><img src="${spaces[transport]}" alt="${transportNames[transport]}"></div><p>Это пространство пока пусто. Каталог появится позже.</p></div>`)}else if(page==='home'){html=home()+ (room==='living'?`<h3>Обстановка</h3><p class="muted">Выбирай приобретённые предметы для комнаты. Кресло, столик, люстра и светильник заменяются независимыми слоями. Плед пока только в коллекции.</p>${data.filter(p=>[0,1,4,5,9].includes(p.id)).map(p=>`<div class="summary">${item(p,false)}<button class="chip" ${s.orders.some(o=>o.id===p.id)?'disabled':''} onclick="${s.owned.includes(p.id)?`furnish(${p.id})`:`quickAdd(${p.id})`}">${s.furniture?.[p.type]===p.id?'Убрать из комнаты':s.owned.includes(p.id)?'Разместить':s.orders.some(o=>o.id===p.id)?'В доставке':'В корзину'}</button></div>`).join('')}`:'')}else{const list=data.filter(p=>s.owned.includes(p.id));html=`<h1>Мои вещи</h1><div class="summary"><small>Стоимость коллекции · ${list.length} предметов</small><div class="price">${money(list.reduce((a,p)=>a+p.price,0))}</div></div>`+(list.length?['Интерьер','Авто','Мото','Гаджеты','Аксессуары','Одежда','Обувь','Виды из окна'].map(c=>{const a=list.filter(p=>p.cat===c);return a.length?`<h3>${c}</h3>`+a.map(p=>item(p,false)).join(''):''}).join(''):'<div class="empty">Твоя коллекция пока пуста</div>')} const openKeys=[...document.querySelectorAll('#app details[open]')].map(e=>e.dataset.key);$('app').innerHTML=html;decorate(openKeys);const el=$('product');if(el){let start=null,dx=0;el.addEventListener('pointerdown',e=>{if(busy)return;start=e.clientX;dx=0;el.setPointerCapture(e.pointerId);el.style.transition='none'});el.addEventListener('pointermove',e=>{if(start===null)return;dx=e.clientX-start;el.style.transform=`translateX(${dx}px) rotate(${dx/20}deg)`;const st=$('stamp');st.style.display=Math.abs(dx)>35?'block':'none';st.textContent=dx>0?'ХОЧУ':'МИМО'});const end=()=>{if(start===null)return;start=null;el.style.transition='';if(Math.abs(dx)>85)choose(dx>0);else{el.style.transform='';$('stamp').style.display='none'}};el.addEventListener('pointerup',end);el.addEventListener('pointercancel',()=>{start=null;el.style.transition='';el.style.transform='';$('stamp').style.display='none'})}}document.addEventListener('keydown',e=>{if(page==='discover'&&e.key==='ArrowRight')choose(true);if(page==='discover'&&e.key==='ArrowLeft')choose(false)});
 const extraArt={"0": "./assets/bff508b3cd373655.webp", "1": "./assets/66bccd1ba7f7fa0e.webp", "2": "./assets/d2a5abd6ee3989dd.webp", "3": "./assets/d24f254deed0b50e.webp", "4": "./assets/8543f010d04b8998.webp", "5": "./assets/24d31a5e102137ee.webp", "6": "./assets/c218e484dff1e248.webp", "7": "./assets/3003a9933b738fb2.webp", "8": "./assets/172a1c82bd23bb86.webp"};const motoLayers={"screen": "./assets/f401a03c8d2eabc1.webp", "wheel": "./assets/c5bd772f552facd2.webp", "fork": "./assets/972d12c0fe648930.webp"};const wardrobeLayers={"6": "./assets/cf741a7725c137f7.webp", "7": "./assets/7774b9ba21a24c5c.webp", "8": "./assets/7c97930fae8f68c6.webp"};const carLayers={"rim": "./assets/1ad703dc2c244074.webp", "mirror": "./assets/9718f30596c67672.webp", "grille": "./assets/cb6f21b82b07e8b1.webp"};
 for(const [id,k] of [[11,0],[12,1],[13,2]])data.find(p=>p.id===id).img=extraArt[k];
-for(const [id,k,name,cat,type,price,slot] of [[30,6,'Белая рубашка','Одежда','Рубашка',4990,null],[31,7,'Куртка','Одежда','Куртка',14990,null],[32,8,'Белые кеды','Обувь','Кеды',8990,null],[33,3,'Спортивные диски','Авто','Диски BMW X5',180000,'rim'],[34,4,'Карбоновая накладка','Авто','Зеркало BMW X5',35000,'mirror'],[35,5,'Чёрная решётка','Авто','Решётка BMW X5',45000,'grille']])data.push({id,name,cat,type,price,slot,brand:'WANT. DEMO',desc:'Демонстрационный аксессуар; совместимость и цена не подтверждены.',delay:300,emoji:'',img:extraArt[k],source:''});
+for(const [id,k,name,cat,type,price,slot,vehicleId] of [[30,6,'Белая рубашка','Одежда','Рубашка',4990,null,null],[31,7,'Куртка','Одежда','Куртка',14990,null,null],[32,8,'Белые кеды','Обувь','Кеды',8990,null,null],[33,3,'Спортивные диски','Авто','Диски BMW X5',180000,'rim',20],[34,4,'Карбоновая накладка','Авто','Зеркало BMW X5',35000,'mirror',20],[35,5,'Чёрная решётка','Авто','Решётка BMW X5',45000,'grille',20]])data.push({id,name,cat,type,price,slot,vehicleId,brand:'WANT. DEMO',desc:'Демонстрационный аксессуар; совместимость и цена не подтверждены.',delay:300,emoji:'',img:extraArt[k],source:''});
 data.push(
   {id:40,name:'Компакт',brand:'WANT. HOME',cat:'Интерьер',type:'Комплект санузла',price:189000,desc:'Душ, раковина с тумбой, зеркало и унитаз для компактного санузла.',delay:300,emoji:'🚿',img:'./assets/home/bath-compact.png',source:''},
-  {id:41,name:'Тихий сон',brand:'WANT. HOME',cat:'Интерьер',type:'Спальный комплект',price:249000,desc:'Кровать, прикроватные тумбы, кресло и мягкий свет для спальни.',delay:300,emoji:'🛏️',img:'./assets/b5d638786b699d5d.webp',source:''}
+  {id:41,name:'Тихий сон',brand:'WANT. HOME',cat:'Интерьер',type:'Спальный комплект',price:249000,desc:'Кровать, прикроватные тумбы, кресло и мягкий свет для спальни.',delay:300,emoji:'🛏️',img:'./assets/home/bedroom-v2/day.png',source:''}
 );
 const bathroomProductIds=[42,43,44,45,46];
-const bathroomLayers={
+const bathroomProductArt={
   42:'./assets/home/bath-toilet.png',
   43:'./assets/home/bath-sink.png',
   44:'./assets/home/bath-mirror.png',
   45:'./assets/home/bath-plant.png',
   46:'./assets/home/bath-shower.png'
 };
+const bathroomLayers={
+  42:'./assets/home/overlays-v2/toilet.png',
+  43:'./assets/home/overlays-v2/sink.png',
+  44:'./assets/home/overlays-v2/mirror.png',
+  45:'./assets/home/overlays-v2/plant.png',
+  46:'./assets/home/overlays-v2/shower.png'
+};
 data.find(p=>p.id===40).legacy=true;
 data.push(
-  {id:42,name:'Консоль',brand:'WANT. HOME',cat:'Интерьер',type:'Унитаз',price:39000,desc:'Компактный подвесной унитаз со скрытым бачком и клавишей смыва.',delay:300,emoji:'🚽',img:bathroomLayers[42],source:''},
-  {id:43,name:'Монолит',brand:'WANT. HOME',cat:'Интерьер',type:'Раковина',price:49000,desc:'Подвесная каменная тумба с интегрированной раковиной и смесителем.',delay:300,emoji:'🚰',img:bathroomLayers[43],source:''},
-  {id:44,name:'Контур',brand:'WANT. HOME',cat:'Интерьер',type:'Зеркало',price:17000,desc:'Вертикальное зеркало со скруглёнными углами и мягкой подсветкой.',delay:300,emoji:'🪞',img:bathroomLayers[44],source:''},
-  {id:45,name:'Тихая ветвь',brand:'WANT. HOME',cat:'Интерьер',type:'Ваза с растением',price:5000,desc:'Матовая керамическая ваза с живописными зелёными ветвями.',delay:300,emoji:'🌿',img:bathroomLayers[45],source:''},
-  {id:46,name:'Поток',brand:'WANT. HOME',cat:'Интерьер',type:'Душевая кабина',price:79000,desc:'Стеклянная душевая кабина с верхним и ручным душем.',delay:300,emoji:'🚿',img:bathroomLayers[46],source:''}
+  {id:42,name:'Консоль',brand:'WANT. HOME',cat:'Интерьер',type:'Унитаз',price:39000,desc:'Компактный подвесной унитаз со скрытым бачком и клавишей смыва.',delay:300,emoji:'🚽',img:bathroomProductArt[42],source:''},
+  {id:43,name:'Монолит',brand:'WANT. HOME',cat:'Интерьер',type:'Раковина',price:49000,desc:'Подвесная каменная тумба с интегрированной раковиной и смесителем.',delay:300,emoji:'🚰',img:bathroomProductArt[43],source:''},
+  {id:44,name:'Контур',brand:'WANT. HOME',cat:'Интерьер',type:'Зеркало',price:17000,desc:'Вертикальное зеркало со скруглёнными углами и мягкой подсветкой.',delay:300,emoji:'🪞',img:bathroomProductArt[44],source:''},
+  {id:45,name:'Тихая ветвь',brand:'WANT. HOME',cat:'Интерьер',type:'Ваза с растением',price:5000,desc:'Матовая керамическая ваза с живописными зелёными ветвями.',delay:300,emoji:'🌿',img:bathroomProductArt[45],source:''},
+  {id:46,name:'Поток',brand:'WANT. HOME',cat:'Интерьер',type:'Душевая кабина',price:79000,desc:'Стеклянная душевая кабина с верхним и ручным душем.',delay:300,emoji:'🚿',img:bathroomProductArt[46],source:''}
 );
 s=WantState.loadState(localStorage,new Set(data.map(p=>p.id)));
 let productStateMigrated=false;
@@ -82,7 +89,13 @@ const localTestCredit=localTestCreditEnabled?WantState.applyOneTimeCredit(s,LOCA
 s=localTestCredit.state;if(localTestCredit.applied)save();
 const originalBike=bike;bike=function(){let html=originalBike();if(view==='all')html=html.replace('<span class="bike-tag">',Object.entries(motoLayers).filter(([k])=>s.installed?.[k]).map(([k,a])=>`<img class="overlay" src="${a}" alt="${k}">`).join('')+'<span class="bike-tag">');else if(s.installed?.[view]&&motoLayers[view]){const k={screen:0,wheel:1,fork:2}[view];html=`<div class="bike-photo"><img src="${extraArt[k]}" alt="Установленная деталь"><span class="bike-tag">УСТАНОВЛЕНО · ДЕМО</span></div>`}return html};
 const oldWardrobe=wardrobe;wardrobe=function(){return oldWardrobe().replace('alt="Гардеробная"></div>','alt="Гардеробная">'+[30,31,32].filter(id=>s.owned.includes(id)).map(id=>`<img class="overlay" src="${wardrobeLayers[id-24]}" alt="Одежда">`).join('')+'</div>')};
-function installCar(id){if(!s.owned.includes(20)||!s.owned.includes(id))return;const p=data.find(x=>x.id===id);s.carInstalled=s.carInstalled||{};s.carInstalled[p.slot]=s.carInstalled[p.slot]===id?null:id;save();render()}
+function installCar(vehicleId,id){
+  const vehicle=data.find(x=>x.id===vehicleId),part=data.find(x=>x.id===id);
+  if(!vehicle||!part?.slot||part.vehicleId!==vehicleId||!s.owned.includes(vehicleId)||!s.owned.includes(id))return;
+  s.carInstalled=s.carInstalled||{};
+  if(s.carInstalled[part.slot]===id)delete s.carInstalled[part.slot];else s.carInstalled[part.slot]=id;
+  save();render();
+}
 const oldVehicle=vehicleGarage;vehicleGarage=function(){if(transport!=='auto'||!s.owned.includes(20))return oldVehicle();const p=data.find(x=>x.id===20);return `<h1>BMW X5</h1><div class="bike-photo"><img src="${p.img}" alt="BMW X5">${Object.entries(carLayers).filter(([k])=>s.carInstalled?.[k]).map(([k,a])=>`<img class="overlay" src="${a}" alt="${k}">`).join('')}</div><p class="muted">Демонстрационные слои тюнинга</p>${data.filter(x=>x.id>=33&&x.id<=35).map(x=>`<div class="summary">${item(x,false)}<button class="chip" onclick="${s.owned.includes(x.id)?`installCar(${x.id})`:`quickAdd(${x.id})`}">${s.carInstalled?.[x.slot]===x.id?'Снять':s.owned.includes(x.id)?'Установить':'В корзину'}</button></div>`).join('')}`+oldVehicle()};
 
 function instantFor(id){return (s.fast||[]).includes(id)}
@@ -110,49 +123,19 @@ Object.assign(roomAssets,{
   bath:'./assets/home/bath-empty.png'
 });
 const bedroomFurnishedAssets={
-  day:'./assets/b5d638786b699d5d.webp',mountain:'./assets/351dae34981e1e36.webp',
-  sea:'./assets/6e7c8ce3f08885ac.webp',night:'./assets/4cd106ceb8bbcdca.webp'
+  day:'./assets/home/bedroom-v2/day.png',mountain:'./assets/home/bedroom-v2/mountain.png',
+  sea:'./assets/home/bedroom-v2/sea.png',night:'./assets/home/bedroom-v2/night.png'
 };
-const vehicleLayout=(width,top,left)=>({width,top,left});
 const vehicle360Config={
-  // Layouts are indexed by source frame. Visible height stays constant and the contact shadow sits on an 85% floor line.
-  2:{
-    slug:'speed-triple',layout:{
-      stock:vehicleLayout([65.9,66.6,73.7,68.5,65.4,69,74.3,67.3],[42,42.7,41.7,40.9,41.5,40.9,41.6,42.2],[49.6,51.6,48.7,48.5,49.6,51.6,50.8,48.6]),
-      exhaust:vehicleLayout([65.7,66.1,72.9,67.7,65.2,68.5,74,66.8],[41.9,42.4,41.6,41.1,41.7,40.9,41.5,42.2],[49.9,51.6,48.7,48.7,49.8,51.8,50.8,48.4])
-    }
-  },
-  3:{
-    slug:'panigale-v4-s',layout:{
-      stock:vehicleLayout([61.6,63.3,72.9,66.9,62.1,65.4,74.5,63.1],[42.4,43,43.9,41.4,42,42.1,44.2,42.8],[49.9,49.1,49.1,49.5,50.1,47.4,50.3,48.5]),
-      exhaust:vehicleLayout([61.2,62.3,71.3,66.6,61.6,64.7,74.2,61.8],[42.6,43.1,44.2,41.3,42.1,42,44.1,43],[50.1,49.2,49.1,49.2,50.1,47.4,50.2,48.4])
-    }
-  },
-  6:{
-    slug:'rocket-3-storm-gt',layout:{
-      stock:vehicleLayout([68,65.2,79,70.6,66.8,68.5,79,66.3],[44.2,45.9,45.9,44.3,44.9,45.8,45.9,45.5],[49.5,50.2,49.4,49.9,49.5,51.5,50.6,49.6]),
-      exhaust:vehicleLayout([67.5,64.7,78.6,70.9,66.6,68.3,77.7,65.9],[44.2,45.9,45.4,43.9,44.8,45.1,45.6,45.2],[49.5,50.1,49.2,49.8,49.6,51.8,50.8,49.6])
-    }
-  },
-  7:{
-    slug:'trident-660',layout:{
-      stock:vehicleLayout([57.2,55.1,64.4,58.5,57.5,58.8,64.2,56.5],[42.7,45.3,45.8,44.8,42.7,45,45.9,46.1],[49.7,52.5,49.8,52.6,50.1,49.7,50.5,49.2]),
-      exhaust:vehicleLayout([56.4,54.2,63.2,57.6,57.2,57.8,63.2,56.1],[42.8,45.3,46.1,44.6,42.9,45.2,45.8,46],[49.8,52.3,47.6,50.3,50.1,54.4,49.2,50.1])
-    }
-  },
-  20:{
-    slug:'bmw-x5',direction:-1,
-    layout:vehicleLayout([58.4,62.2,84.1,65.4,55.8,62.7,85,63.2],[50.2,50.4,49.7,50.8,50.4,50.1,49.4,50.4],[49.8,50.2,49.5,49.2,49.9,50.2,49.9,49.8])
-  },
-  21:{
-    slug:'mercedes-g500',direction:-1,frameFiles:{stock:{7:'angle-07-v2.png'}},
-    layout:vehicleLayout([72.9,76.1,89.6,81.1,72.3,80.4,90.5,74.7],[45.7,44.5,44.6,45.1,46,44.8,44.9,45.5],[49.8,49.7,49.5,48.4,49.8,51.2,49.9,49.2])
-  },
-  22:{
-    slug:'porsche-911-carrera',direction:-1,
-    frameMap:[0,1,2,5,4,3,6,7],mirrorFrames:[7],
-    layout:vehicleLayout([55.4,57.7,80,62.9,54.4,60.9,78.9,57.7],[60,60.3,61.7,60.6,60.5,60.5,62.1,60.3],[49.6,49.9,49.4,48.9,49.4,50.8,50.3,50.1])
-  }
+  // Every source render is normalized by its actual alpha silhouette and then composed
+  // with the garage into one 16:9 canvas. This keeps apparent size and floor contact stable.
+  2:{slug:'speed-triple',sceneHeight:.47},
+  3:{slug:'panigale-v4-s',sceneHeight:.44},
+  6:{slug:'rocket-3-storm-gt',sceneHeight:.48},
+  7:{slug:'trident-660',sceneHeight:.44},
+  20:{slug:'bmw-x5',direction:-1,sceneHeight:.48,mirrorFrames:[7]},
+  21:{slug:'mercedes-g500',direction:-1,sceneHeight:.54,frameFiles:{stock:{7:'angle-07-v2.png'}}},
+  22:{slug:'porsche-911-carrera',direction:-1,sceneHeight:.36,frameMap:[0,1,2,5,4,3,6,7],mirrorFrames:[7]}
 };
 
 s.vehiclePaint=s.vehiclePaint||{};
@@ -262,6 +245,7 @@ async function sell(id){
   s.fast=(s.fast||[]).filter(x=>x!==id);
   s.premium=(s.premium||[]).filter(x=>x!==id);
   for(const record of [s.installed,s.carInstalled,s.furniture])for(const [key,value] of Object.entries(record||{}))if(value===id)delete record[key];
+  if(id===20)s.carInstalled={};
   for(const [vehicleId,partId] of Object.entries(s.vehicleExhaust||{}))if(Number(vehicleId)===id||partId===id)delete s.vehicleExhaust[vehicleId];
   if(vehicle360Config[id])delete s.vehiclePaint[id];
   if(id>=101&&id<=103&&s.homeView===views[id-100]?.[0])s.homeView='day';
@@ -298,31 +282,58 @@ function activeVehicle(){const wanted=transport==='auto'?'Авто':'Мото';c
 function vehicleAssetAngle(p){const cfg=vehicle360Config[p.id],direction=cfg?.direction||1,rotationFrame=(angle*direction+8)%8;return cfg?.frameMap?.[rotationFrame]??rotationFrame}
 function vehicleFrameMode(p){return p.cat==='Мото'&&s.vehicleExhaust?.[p.id]?'exhaust':'stock'}
 function vehicleFramePath(p){const cfg=vehicle360Config[p.id],mode=vehicleFrameMode(p),assetFrame=vehicleAssetAngle(p),file=cfg.frameFiles?.[mode]?.[assetFrame]||`angle-${String(assetFrame).padStart(2,'0')}.png`;return `./assets/vehicles/${cfg.slug}/${mode}/${file}`}
-function vehicleFrameLayout(p){
-  const cfg=vehicle360Config[p.id],assetFrame=vehicleAssetAngle(p),mode=vehicleFrameMode(p),layout=cfg?.layout?.[mode]||cfg?.layout;
-  if(!layout)return null;
-  return {assetFrame,width:layout.width[assetFrame],top:layout.top[assetFrame],left:layout.left[assetFrame],flip:cfg.mirrorFrames?.includes(assetFrame)?-1:1};
+const vehicleImageCache=new Map(),vehicleBoundsCache=new Map();
+let vehicleSceneRequest=0;
+function loadVehicleImage(src){
+  if(vehicleImageCache.has(src))return vehicleImageCache.get(src);
+  const pending=new Promise((resolve,reject)=>{const image=new Image();image.decoding='async';image.onload=()=>resolve(image);image.onerror=reject;image.src=src});
+  vehicleImageCache.set(src,pending);return pending;
 }
-function applyVehicleFrameLayout(img,p){
-  const layout=vehicleFrameLayout(p);if(!layout)return;
-  img.style.setProperty('--vehicle-width',`${layout.width}%`);
-  img.style.setProperty('--vehicle-top',`${layout.top}%`);
-  img.style.setProperty('--vehicle-left',`${layout.left}%`);
-  img.style.setProperty('--vehicle-flip',layout.flip);
-  img.dataset.layoutWidth=String(layout.width);
-  img.dataset.layoutTop=String(layout.top);
-  img.dataset.layoutLeft=String(layout.left);
-  img.dataset.mirrored=String(layout.flip===-1);
+function vehicleAlphaBounds(image,src){
+  if(vehicleBoundsCache.has(src))return vehicleBoundsCache.get(src);
+  const probe=document.createElement('canvas');probe.width=image.naturalWidth;probe.height=image.naturalHeight;
+  const context=probe.getContext('2d',{willReadFrequently:true});context.drawImage(image,0,0);
+  let bounds={minX:0,minY:0,maxX:image.naturalWidth-1,maxY:image.naturalHeight-1};
+  try{
+    const pixels=context.getImageData(0,0,probe.width,probe.height).data;
+    const columnWeight=new Uint32Array(probe.width);
+    for(let y=0;y<probe.height;y+=1)for(let x=0;x<probe.width;x+=1)if(pixels[(y*probe.width+x)*4+3]>8)columnWeight[x]+=1;
+    let bestStart=0,bestEnd=probe.width-1,bestWeight=-1,runStart=-1,runWeight=0;
+    for(let x=0;x<=probe.width;x+=1){
+      if(x<probe.width&&columnWeight[x]){if(runStart<0)runStart=x;runWeight+=columnWeight[x];continue}
+      if(runStart>=0&&runWeight>bestWeight){bestStart=runStart;bestEnd=x-1;bestWeight=runWeight}
+      runStart=-1;runWeight=0;
+    }
+    let minY=probe.height,maxY=-1;
+    for(let y=0;y<probe.height;y+=1)for(let x=bestStart;x<=bestEnd;x+=1){if(pixels[(y*probe.width+x)*4+3]<=8)continue;minY=Math.min(minY,y);maxY=Math.max(maxY,y)}
+    if(bestWeight>0&&maxY>=minY)bounds={minX:bestStart,minY,maxX:bestEnd,maxY};
+  }catch(error){/* File previews may block pixel reads; the deployed same-origin build does not. */}
+  vehicleBoundsCache.set(src,bounds);return bounds;
 }
-function vehicleFrameAttributes(p){
-  const layout=vehicleFrameLayout(p);if(!layout)return '';
-  return ` style="--vehicle-width:${layout.width}%;--vehicle-top:${layout.top}%;--vehicle-left:${layout.left}%;--vehicle-flip:${layout.flip}" data-layout-width="${layout.width}" data-layout-top="${layout.top}" data-layout-left="${layout.left}" data-mirrored="${layout.flip===-1}"`;
+function drawImageCover(context,image,width,height){
+  const scale=Math.max(width/image.naturalWidth,height/image.naturalHeight),drawWidth=image.naturalWidth*scale,drawHeight=image.naturalHeight*scale;
+  context.drawImage(image,(width-drawWidth)/2,(height-drawHeight)/2,drawWidth,drawHeight);
+}
+async function renderVehicleScene(p=activeVehicle()){
+  const canvas=document.querySelector('[data-testid="vehicle-360-frame"]');if(!canvas||!p||Number(canvas.dataset.vehicleId)!==p.id)return;
+  const request=++vehicleSceneRequest,source=vehicleFramePath(p),background=spaces[p.cat==='Мото'?'moto':'auto'],assetFrame=vehicleAssetAngle(p),cfg=vehicle360Config[p.id];
+  canvas.dataset.frame=String(angle);canvas.dataset.assetFrame=String(assetFrame);canvas.dataset.sourcePath=source;canvas.dataset.sceneState='loading';canvas.dataset.mirrored=String(cfg.mirrorFrames?.includes(assetFrame)===true);
+  try{
+    const [garage,vehicle]=await Promise.all([loadVehicleImage(background),loadVehicleImage(source)]);
+    if(request!==vehicleSceneRequest||!canvas.isConnected||Number(canvas.dataset.vehicleId)!==p.id)return;
+    const context=canvas.getContext('2d'),width=canvas.width,height=canvas.height,bounds=vehicleAlphaBounds(vehicle,source);
+    context.clearRect(0,0,width,height);drawImageCover(context,garage,width,height);context.fillStyle='#0003';context.fillRect(0,0,width,height);
+    const visibleHeight=bounds.maxY-bounds.minY+1,visibleWidth=bounds.maxX-bounds.minX+1,scale=cfg.sceneHeight*height/visibleHeight,centerX=width*.5,groundY=height*.84;
+    const drawX=centerX-visibleWidth*scale/2,drawY=groundY-visibleHeight*scale,drawWidth=visibleWidth*scale,drawHeight=visibleHeight*scale;
+    context.save();context.filter=`blur(${Math.round(height*.012)}px)`;context.fillStyle='#0008';context.beginPath();context.ellipse(centerX,groundY+height*.008,visibleWidth*scale*.38,height*.022,0,0,Math.PI*2);context.fill();context.restore();
+    context.save();if(cfg.mirrorFrames?.includes(assetFrame)){context.translate(centerX,0);context.scale(-1,1);context.translate(-centerX,0)}context.drawImage(vehicle,bounds.minX,bounds.minY,visibleWidth,visibleHeight,drawX,drawY,drawWidth,drawHeight);context.restore();
+    canvas.dataset.sceneState='ready';canvas.dataset.visibleHeight=String(cfg.sceneHeight);canvas.dataset.sourceCrop=`${bounds.minX},${bounds.minY},${visibleWidth},${visibleHeight}`;canvas.setAttribute('aria-label',`${p.name}, ракурс ${angle+1} из 8`);
+  }catch(error){canvas.dataset.sceneState='error'}
 }
 function rotateVehicle(delta){
   const p=activeVehicle();if(!p)return;
   angle=(angle+delta+8)%8;
-  const img=document.querySelector('[data-testid="vehicle-360-frame"]');
-  if(img){img.src=vehicleFramePath(p);img.dataset.frame=String(angle);img.dataset.assetFrame=String(vehicleAssetAngle(p));img.alt=`${p.name}, ракурс ${angle+1} из 8`;applyVehicleFrameLayout(img,p)}
+  renderVehicleScene(p);
   const counter=document.querySelector('[data-angle-counter]');if(counter)counter.textContent=`${angle+1} / 8`;
 }
 function installMotoExhaust(vehicleId,partId){
@@ -354,8 +365,11 @@ newGarage=function(){
   const p=list.find(x=>x.id===selectedVehicle)||list[0];selectedVehicle=p.id;
   const isMoto=p.cat==='Мото',exhaust=data.find(x=>x.slot==='exhaust'&&x.vehicleId===p.id);
   const exhaustControl=isMoto&&exhaust?`<h4>Выхлопная система</h4><div class="summary">${item(exhaust,false)}<button class="chip wide" onclick="${s.owned.includes(exhaust.id)?`installMotoExhaust(${p.id},${exhaust.id})`:`quickAdd(${exhaust.id})`}">${s.vehicleExhaust?.[p.id]===exhaust.id?'Вернуть сток':s.owned.includes(exhaust.id)?'Установить':'В корзину'}</button></div>`:'';
-  const rotationCue='<span class="rotation-cue rotation-cue-left" data-testid="rotation-cue-left" aria-hidden="true"><svg viewBox="0 0 96 48" focusable="false"><path d="M80 13C59 7 31 10 16 28"/><path d="M20 19L16 28L28 27"/></svg></span><span class="rotation-cue rotation-cue-right" data-testid="rotation-cue-right" aria-hidden="true"><svg viewBox="0 0 96 48" focusable="false"><path d="M80 13C59 7 31 10 16 28"/><path d="M20 19L16 28L28 27"/></svg></span>';
-  return `<h1>${p.brand} ${p.name}</h1><div class="chips">${list.map(x=>`<button class="chip ${x.id===p.id?'active':''}" onclick="selectVehicle(${x.id})">${x.name}</button>`).join('')}</div><div class="sticky-vehicle"><div class="vehicle-360 ${transport}" data-testid="vehicle-360" data-vehicle-id="${p.id}" tabindex="0" aria-label="360 градусов: ${p.name}"><img data-testid="vehicle-360-frame" data-frame="${angle}" data-asset-frame="${vehicleAssetAngle(p)}" src="${vehicleFramePath(p)}" alt="${p.name}, ракурс ${angle+1} из 8"${vehicleFrameAttributes(p)}>${rotationCue}<span class="angle-counter" data-angle-counter>${angle+1} / 8</span></div><small>Потяни изображение, чтобы повернуть · 8 сгенерированных ракурсов</small></div>${isMoto?`<details data-key="tuning" class="fold"><summary>Тюнинг · выхлопная система</summary><div class="fold-body">${exhaustControl}</div></details>`:'<p class="muted">Круговой обзор · заводская комплектация</p>'}<button class="gold wide" onclick="cat='${p.cat}';go('discover')">В магазин</button>`;
+  const carParts=isMoto?[]:data.filter(x=>x.slot&&x.vehicleId===p.id),installedParts=carParts.filter(x=>s.carInstalled?.[x.slot]===x.id);
+  const carControl=carParts.length?`<details data-key="car-accessories-${p.id}" class="fold"><summary>Аксессуары · ${installedParts.length} из ${carParts.length}</summary><div class="fold-body">${carParts.map(x=>`<div class="summary" data-car-part-id="${x.id}">${item(x,false)}<button class="chip wide" onclick="${s.owned.includes(x.id)?`installCar(${p.id},${x.id})`:`quickAdd(${x.id})`}">${s.carInstalled?.[x.slot]===x.id?'Снять':s.owned.includes(x.id)?'Установить':'В корзину'}</button></div>`).join('')}</div></details>`:'';
+  const installedBadges=installedParts.length?`<div class="vehicle-installed-badges" data-testid="installed-car-accessories">${installedParts.map(x=>`<span>${x.name}</span>`).join('')}</div>`:'';
+  const rotationCue='<span class="rotation-cue rotation-cue-left" data-testid="rotation-cue-left" aria-hidden="true"><svg viewBox="0 0 64 64" focusable="false"><path d="M19 18H8V7"/><path d="M9 18A24 24 0 1 1 10 48"/></svg></span><span class="rotation-cue rotation-cue-right" data-testid="rotation-cue-right" aria-hidden="true"><svg viewBox="0 0 64 64" focusable="false"><path d="M19 18H8V7"/><path d="M9 18A24 24 0 1 1 10 48"/></svg></span>';
+  return `<h1>${p.brand} ${p.name}</h1><div class="chips">${list.map(x=>`<button class="chip ${x.id===p.id?'active':''}" onclick="selectVehicle(${x.id})">${x.name}</button>`).join('')}</div><div class="sticky-vehicle"><div class="vehicle-360 ${transport}" data-testid="vehicle-360" data-vehicle-id="${p.id}" tabindex="0" aria-label="360 градусов: ${p.name}"><canvas width="1600" height="900" data-testid="vehicle-360-frame" data-vehicle-id="${p.id}" data-frame="${angle}" data-asset-frame="${vehicleAssetAngle(p)}" role="img" aria-label="${p.name}, ракурс ${angle+1} из 8"></canvas>${installedBadges}${rotationCue}<span class="angle-counter" data-angle-counter>${angle+1} / 8</span></div></div>${isMoto?`<details data-key="tuning" class="fold"><summary>Тюнинг · выхлопная система</summary><div class="fold-body">${exhaustControl}</div></details>`:carControl}<button class="gold wide" onclick="cat='${p.cat}';go('discover')">В магазин</button>`;
 };
 
 const BALANCE_ANIMATION_MS=900;
@@ -408,5 +422,6 @@ decorate=function(keys){
   app.querySelectorAll('details').forEach(element=>element.open=keys.includes(element.dataset.key)||(page==='orders'&&enteringPage));
   renderBalance();
   wireVehicle360();
+  if(page==='garage'&&(transport==='auto'||transport==='moto'))renderVehicleScene();
 };
 render();if(localTestCredit.applied)toast('Тестовый баланс: +1 000 000 000 ₽');setInterval(()=>{const changed=sync();if(changed||page==='orders')render();else {const n=document.querySelectorAll(".nav button")[2];const ready=s.orders.filter(o=>o.end<=Date.now()).length;if(n&&ready)n.innerHTML=`<span>${navIcon("orders")}</span>Заказы • ${ready}`}},1000);
