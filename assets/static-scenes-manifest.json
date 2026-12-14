@@ -1,0 +1,384 @@
+{
+  "version": 3,
+  "width": 1600,
+  "height": 900,
+  "vehicleViews": [
+    "front-left",
+    "rear-right"
+  ],
+  "vehicles": {
+    "2": {
+      "slug": "speed-triple",
+      "kind": "moto",
+      "modes": {
+        "stock": {
+          "front-left": "./assets/vehicles/speed-triple/scenes/stock/front-left.webp",
+          "rear-right": "./assets/vehicles/speed-triple/scenes/stock/rear-right.webp"
+        },
+        "akrapovic": {
+          "rear-right": "./assets/vehicles/speed-triple/scenes/akrapovic/rear-right.webp"
+        }
+      }
+    },
+    "3": {
+      "slug": "panigale-v4-s",
+      "kind": "moto",
+      "modes": {
+        "stock": {
+          "front-left": "./assets/vehicles/panigale-v4-s/scenes/stock/front-left.webp",
+          "rear-right": "./assets/vehicles/panigale-v4-s/scenes/stock/rear-right.webp"
+        },
+        "akrapovic": {
+          "rear-right": "./assets/vehicles/panigale-v4-s/scenes/akrapovic/rear-right.webp"
+        }
+      }
+    },
+    "6": {
+      "slug": "rocket-3-storm-gt",
+      "kind": "moto",
+      "modes": {
+        "stock": {
+          "front-left": "./assets/vehicles/rocket-3-storm-gt/scenes/stock/front-left.webp",
+          "rear-right": "./assets/vehicles/rocket-3-storm-gt/scenes/stock/rear-right.webp"
+        },
+        "akrapovic": {
+          "rear-right": "./assets/vehicles/rocket-3-storm-gt/scenes/akrapovic/rear-right.webp"
+        }
+      }
+    },
+    "7": {
+      "slug": "trident-660",
+      "kind": "moto",
+      "modes": {
+        "stock": {
+          "front-left": "./assets/vehicles/trident-660/scenes/stock/front-left.webp",
+          "rear-right": "./assets/vehicles/trident-660/scenes/stock/rear-right.webp"
+        },
+        "akrapovic": {
+          "rear-right": "./assets/vehicles/trident-660/scenes/akrapovic/rear-right.webp"
+        }
+      }
+    },
+    "20": {
+      "slug": "bmw-x5",
+      "kind": "auto",
+      "modes": {
+        "stock": {
+          "front-left": "./assets/vehicles/bmw-x5/scenes/stock/front-left.webp",
+          "rear-right": "./assets/vehicles/bmw-x5/scenes/stock/rear-right.webp"
+        },
+        "rim-33": {
+          "front-left": "./assets/vehicles/bmw-x5/scenes/rim-33/front-left.webp",
+          "rear-right": "./assets/vehicles/bmw-x5/scenes/rim-33/rear-right.webp"
+        },
+        "rim-54": {
+          "front-left": "./assets/vehicles/bmw-x5/scenes/rim-54/front-left.webp",
+          "rear-right": "./assets/vehicles/bmw-x5/scenes/rim-54/rear-right.webp"
+        },
+        "rim-55": {
+          "front-left": "./assets/vehicles/bmw-x5/scenes/rim-55/front-left.webp",
+          "rear-right": "./assets/vehicles/bmw-x5/scenes/rim-55/rear-right.webp"
+        }
+      }
+    },
+    "21": {
+      "slug": "mercedes-g500",
+      "kind": "auto",
+      "modes": {
+        "stock": {
+          "front-left": "./assets/vehicles/mercedes-g500/scenes/stock/front-left.webp",
+          "rear-right": "./assets/vehicles/mercedes-g500/scenes/stock/rear-right.webp"
+        },
+        "rim-33": {
+          "front-left": "./assets/vehicles/mercedes-g500/scenes/rim-33/front-left.webp",
+          "rear-right": "./assets/vehicles/mercedes-g500/scenes/rim-33/rear-right.webp"
+        },
+        "rim-54": {
+          "front-left": "./assets/vehicles/mercedes-g500/scenes/rim-54/front-left.webp",
+          "rear-right": "./assets/vehicles/mercedes-g500/scenes/rim-54/rear-right.webp"
+        },
+        "rim-55": {
+          "front-left": "./assets/vehicles/mercedes-g500/scenes/rim-55/front-left.webp",
+          "rear-right": "./assets/vehicles/mercedes-g500/scenes/rim-55/rear-right.webp"
+        }
+      }
+    },
+    "22": {
+      "slug": "porsche-911-carrera",
+      "kind": "auto",
+      "modes": {
+        "stock": {
+          "front-left": "./assets/vehicles/porsche-911-carrera/scenes/stock/front-left.webp",
+          "rear-right": "./assets/vehicles/porsche-911-carrera/scenes/stock/rear-right.webp"
+        },
+        "rim-33": {
+          "front-left": "./assets/vehicles/porsche-911-carrera/scenes/rim-33/front-left.webp",
+          "rear-right": "./assets/vehicles/porsche-911-carrera/scenes/rim-33/rear-right.webp"
+        },
+        "rim-54": {
+          "front-left": "./assets/vehicles/porsche-911-carrera/scenes/rim-54/front-left.webp",
+          "rear-right": "./assets/vehicles/porsche-911-carrera/scenes/rim-54/rear-right.webp"
+        },
+        "rim-55": {
+          "front-left": "./assets/vehicles/porsche-911-carrera/scenes/rim-55/front-left.webp",
+          "rear-right": "./assets/vehicles/porsche-911-carrera/scenes/rim-55/rear-right.webp"
+        }
+      }
+    }
+  },
+  "generatedAt": "2026-12-13T20:13:47.026Z",
+  "rooms": {
+    "living": {
+      "slots": [
+        {
+          "id": 1,
+          "key": "armchair"
+        },
+        {
+          "id": 5,
+          "key": "coffee-table"
+        },
+        {
+          "id": 4,
+          "key": "chandelier"
+        },
+        {
+          "id": 0,
+          "key": "table-lamp"
+        },
+        {
+          "id": 9,
+          "key": "decor"
+        }
+      ],
+      "composition": "background-foreground",
+      "backgrounds": {
+        "day": "./assets/home/living-empty-day.png",
+        "mountain": "./assets/home/living-empty-mountain.png",
+        "sea": "./assets/home/living-empty-sea.png",
+        "night": "./assets/home/living-empty-night.png"
+      },
+      "foregrounds": {
+        "10000": "./assets/home/scenes/living/foreground/10000.webp",
+        "10001": "./assets/home/scenes/living/foreground/10001.webp",
+        "10010": "./assets/home/scenes/living/foreground/10010.webp",
+        "10011": "./assets/home/scenes/living/foreground/10011.webp",
+        "10100": "./assets/home/scenes/living/foreground/10100.webp",
+        "10101": "./assets/home/scenes/living/foreground/10101.webp",
+        "10110": "./assets/home/scenes/living/foreground/10110.webp",
+        "10111": "./assets/home/scenes/living/foreground/10111.webp",
+        "11000": "./assets/home/scenes/living/foreground/11000.webp",
+        "11001": "./assets/home/scenes/living/foreground/11001.webp",
+        "11010": "./assets/home/scenes/living/foreground/11010.webp",
+        "11011": "./assets/home/scenes/living/foreground/11011.webp",
+        "11100": "./assets/home/scenes/living/foreground/11100.webp",
+        "11101": "./assets/home/scenes/living/foreground/11101.webp",
+        "11110": "./assets/home/scenes/living/foreground/11110.webp",
+        "11111": "./assets/home/scenes/living/foreground/11111.webp",
+        "00000": "./assets/home/scenes/living/foreground/00000.webp",
+        "00001": "./assets/home/scenes/living/foreground/00001.webp",
+        "00010": "./assets/home/scenes/living/foreground/00010.webp",
+        "00011": "./assets/home/scenes/living/foreground/00011.webp",
+        "00100": "./assets/home/scenes/living/foreground/00100.webp",
+        "00101": "./assets/home/scenes/living/foreground/00101.webp",
+        "00110": "./assets/home/scenes/living/foreground/00110.webp",
+        "00111": "./assets/home/scenes/living/foreground/00111.webp",
+        "01000": "./assets/home/scenes/living/foreground/01000.webp",
+        "01001": "./assets/home/scenes/living/foreground/01001.webp",
+        "01010": "./assets/home/scenes/living/foreground/01010.webp",
+        "01011": "./assets/home/scenes/living/foreground/01011.webp",
+        "01100": "./assets/home/scenes/living/foreground/01100.webp",
+        "01101": "./assets/home/scenes/living/foreground/01101.webp",
+        "01110": "./assets/home/scenes/living/foreground/01110.webp",
+        "01111": "./assets/home/scenes/living/foreground/01111.webp"
+      }
+    },
+    "bath": {
+      "slots": [
+        {
+          "id": 42,
+          "key": "toilet"
+        },
+        {
+          "id": 43,
+          "key": "sink"
+        },
+        {
+          "id": 44,
+          "key": "mirror"
+        },
+        {
+          "id": 45,
+          "key": "decor"
+        },
+        {
+          "id": 46,
+          "key": "shower"
+        }
+      ],
+      "composition": "static",
+      "views": {
+        "static": {
+          "10000": "./assets/home/scenes/bath/static/10000.webp",
+          "10001": "./assets/home/scenes/bath/static/10001.webp",
+          "10010": "./assets/home/scenes/bath/static/10010.webp",
+          "10011": "./assets/home/scenes/bath/static/10011.webp",
+          "10100": "./assets/home/scenes/bath/static/10100.webp",
+          "10101": "./assets/home/scenes/bath/static/10101.webp",
+          "10110": "./assets/home/scenes/bath/static/10110.webp",
+          "10111": "./assets/home/scenes/bath/static/10111.webp",
+          "11000": "./assets/home/scenes/bath/static/11000.webp",
+          "11001": "./assets/home/scenes/bath/static/11001.webp",
+          "11010": "./assets/home/scenes/bath/static/11010.webp",
+          "11011": "./assets/home/scenes/bath/static/11011.webp",
+          "11100": "./assets/home/scenes/bath/static/11100.webp",
+          "11101": "./assets/home/scenes/bath/static/11101.webp",
+          "11110": "./assets/home/scenes/bath/static/11110.webp",
+          "11111": "./assets/home/scenes/bath/static/11111.webp",
+          "00000": "./assets/home/scenes/bath/static/00000.webp",
+          "00001": "./assets/home/scenes/bath/static/00001.webp",
+          "00010": "./assets/home/scenes/bath/static/00010.webp",
+          "00011": "./assets/home/scenes/bath/static/00011.webp",
+          "00100": "./assets/home/scenes/bath/static/00100.webp",
+          "00101": "./assets/home/scenes/bath/static/00101.webp",
+          "00110": "./assets/home/scenes/bath/static/00110.webp",
+          "00111": "./assets/home/scenes/bath/static/00111.webp",
+          "01000": "./assets/home/scenes/bath/static/01000.webp",
+          "01001": "./assets/home/scenes/bath/static/01001.webp",
+          "01010": "./assets/home/scenes/bath/static/01010.webp",
+          "01011": "./assets/home/scenes/bath/static/01011.webp",
+          "01100": "./assets/home/scenes/bath/static/01100.webp",
+          "01101": "./assets/home/scenes/bath/static/01101.webp",
+          "01110": "./assets/home/scenes/bath/static/01110.webp",
+          "01111": "./assets/home/scenes/bath/static/01111.webp"
+        }
+      }
+    },
+    "bed": {
+      "slots": [
+        {
+          "id": 47,
+          "key": "bed"
+        },
+        {
+          "id": 48,
+          "key": "floor-lamp"
+        },
+        {
+          "id": 51,
+          "key": "decor"
+        },
+        {
+          "id": 49,
+          "key": "rug"
+        },
+        {
+          "id": 50,
+          "key": "armchair"
+        }
+      ],
+      "composition": "background-foreground",
+      "backgrounds": {
+        "day": "./assets/home/bed-empty-day.png",
+        "mountain": "./assets/home/bed-empty-mountain.png",
+        "sea": "./assets/home/bed-empty-sea.png",
+        "night": "./assets/home/bed-empty-night.png"
+      },
+      "foregrounds": {
+        "10000": "./assets/home/scenes/bed/foreground/10000.webp",
+        "10001": "./assets/home/scenes/bed/foreground/10001.webp",
+        "10010": "./assets/home/scenes/bed/foreground/10010.webp",
+        "10011": "./assets/home/scenes/bed/foreground/10011.webp",
+        "10100": "./assets/home/scenes/bed/foreground/10100.webp",
+        "10101": "./assets/home/scenes/bed/foreground/10101.webp",
+        "10110": "./assets/home/scenes/bed/foreground/10110.webp",
+        "10111": "./assets/home/scenes/bed/foreground/10111.webp",
+        "11000": "./assets/home/scenes/bed/foreground/11000.webp",
+        "11001": "./assets/home/scenes/bed/foreground/11001.webp",
+        "11010": "./assets/home/scenes/bed/foreground/11010.webp",
+        "11011": "./assets/home/scenes/bed/foreground/11011.webp",
+        "11100": "./assets/home/scenes/bed/foreground/11100.webp",
+        "11101": "./assets/home/scenes/bed/foreground/11101.webp",
+        "11110": "./assets/home/scenes/bed/foreground/11110.webp",
+        "11111": "./assets/home/scenes/bed/foreground/11111.webp",
+        "00000": "./assets/home/scenes/bed/foreground/00000.webp",
+        "00001": "./assets/home/scenes/bed/foreground/00001.webp",
+        "00010": "./assets/home/scenes/bed/foreground/00010.webp",
+        "00011": "./assets/home/scenes/bed/foreground/00011.webp",
+        "00100": "./assets/home/scenes/bed/foreground/00100.webp",
+        "00101": "./assets/home/scenes/bed/foreground/00101.webp",
+        "00110": "./assets/home/scenes/bed/foreground/00110.webp",
+        "00111": "./assets/home/scenes/bed/foreground/00111.webp",
+        "01000": "./assets/home/scenes/bed/foreground/01000.webp",
+        "01001": "./assets/home/scenes/bed/foreground/01001.webp",
+        "01010": "./assets/home/scenes/bed/foreground/01010.webp",
+        "01011": "./assets/home/scenes/bed/foreground/01011.webp",
+        "01100": "./assets/home/scenes/bed/foreground/01100.webp",
+        "01101": "./assets/home/scenes/bed/foreground/01101.webp",
+        "01110": "./assets/home/scenes/bed/foreground/01110.webp",
+        "01111": "./assets/home/scenes/bed/foreground/01111.webp"
+      }
+    },
+    "wardrobe": {
+      "slots": [
+        {
+          "id": 30,
+          "key": "shirt"
+        },
+        {
+          "id": 31,
+          "key": "jacket"
+        },
+        {
+          "id": 32,
+          "key": "shoes"
+        },
+        {
+          "id": 52,
+          "key": "pants"
+        },
+        {
+          "id": 53,
+          "key": "t-shirt"
+        }
+      ],
+      "composition": "static",
+      "views": {
+        "static": {
+          "10000": "./assets/home/scenes/wardrobe/static/10000.webp",
+          "10001": "./assets/home/scenes/wardrobe/static/10001.webp",
+          "10010": "./assets/home/scenes/wardrobe/static/10010.webp",
+          "10011": "./assets/home/scenes/wardrobe/static/10011.webp",
+          "10100": "./assets/home/scenes/wardrobe/static/10100.webp",
+          "10101": "./assets/home/scenes/wardrobe/static/10101.webp",
+          "10110": "./assets/home/scenes/wardrobe/static/10110.webp",
+          "10111": "./assets/home/scenes/wardrobe/static/10111.webp",
+          "11000": "./assets/home/scenes/wardrobe/static/11000.webp",
+          "11001": "./assets/home/scenes/wardrobe/static/11001.webp",
+          "11010": "./assets/home/scenes/wardrobe/static/11010.webp",
+          "11011": "./assets/home/scenes/wardrobe/static/11011.webp",
+          "11100": "./assets/home/scenes/wardrobe/static/11100.webp",
+          "11101": "./assets/home/scenes/wardrobe/static/11101.webp",
+          "11110": "./assets/home/scenes/wardrobe/static/11110.webp",
+          "11111": "./assets/home/scenes/wardrobe/static/11111.webp",
+          "00000": "./assets/home/scenes/wardrobe/static/00000.webp",
+          "00001": "./assets/home/scenes/wardrobe/static/00001.webp",
+          "00010": "./assets/home/scenes/wardrobe/static/00010.webp",
+          "00011": "./assets/home/scenes/wardrobe/static/00011.webp",
+          "00100": "./assets/home/scenes/wardrobe/static/00100.webp",
+          "00101": "./assets/home/scenes/wardrobe/static/00101.webp",
+          "00110": "./assets/home/scenes/wardrobe/static/00110.webp",
+          "00111": "./assets/home/scenes/wardrobe/static/00111.webp",
+          "01000": "./assets/home/scenes/wardrobe/static/01000.webp",
+          "01001": "./assets/home/scenes/wardrobe/static/01001.webp",
+          "01010": "./assets/home/scenes/wardrobe/static/01010.webp",
+          "01011": "./assets/home/scenes/wardrobe/static/01011.webp",
+          "01100": "./assets/home/scenes/wardrobe/static/01100.webp",
+          "01101": "./assets/home/scenes/wardrobe/static/01101.webp",
+          "01110": "./assets/home/scenes/wardrobe/static/01110.webp",
+          "01111": "./assets/home/scenes/wardrobe/static/01111.webp"
+        }
+      }
+    }
+  }
+}
