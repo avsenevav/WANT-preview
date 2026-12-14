@@ -29,9 +29,11 @@
 .room-two-layer-scene>.room-scene-background,.room-two-layer-scene>.room-scene-foreground{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .room-two-layer-scene>.room-scene-background{z-index:0}
 .room-two-layer-scene>.room-scene-foreground{z-index:1;pointer-events:none}
+.room-scene-sky{background:linear-gradient(180deg,#62b7ee 0%,#a9dcf7 62%,#d8effc 100%)}
 .room-single-scene>.room-scene-static{width:100%;height:100%;object-fit:cover}
 .room-view-preview{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;border-radius:8px;background:#202124;isolation:isolate}
 .room-view-preview>img{position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto;object-fit:cover}
+.room-view-preview>.room-scene-background{position:absolute;inset:0;width:100%;height:100%}
 .room-view-preview>.room-scene-background{z-index:0}
 .room-view-preview>.room-scene-foreground{z-index:1;pointer-events:none}
 .room-completion{padding:10px 12px 0;background:#111112}
@@ -45,3 +47,6 @@
 .photo img[src^="./assets/products/"]{background:#f5f4f0}
 .photo.window-view-photo{aspect-ratio:16/9;background:#202124}
 .photo.window-view-photo img{object-fit:cover;background:#202124}
+.stamp.stamp-right{left:auto;right:25px;transform:rotate(12deg)}
+.return-product{flex:0 0 auto;align-self:stretch;min-width:94px;border-radius:16px;font-weight:650}
+@media(max-width:400px){.return-product{min-width:88px;padding-inline:10px}}

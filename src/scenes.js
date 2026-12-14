@@ -94,12 +94,14 @@
     const view = schema.views.includes(homeView) ? homeView : schema.views[0];
     const state = roomState(roomKey, ownedIds);
     if (schema.composition === 'background-foreground') {
+      const defaultSky = view === HOME_VIEWS[0];
       return {
         room: roomKey,
         view,
         mask: state.mask,
         composition: schema.composition,
-        background: `./assets/home/${roomKey}-empty-${view}.png`,
+        background: defaultSky ? null : `./assets/home/${roomKey}-empty-${view}.png`,
+        backgroundType: defaultSky ? 'sky' : 'image',
         foreground: `./assets/home/scenes/${roomKey}/foreground/${state.mask}.webp`,
         image: null,
       };
@@ -137,6 +139,9 @@
       mode = 'akrapovic';
     }
     if (schema.type === 'car') mode = carRimMode(vehicleId, carRims);
+    if (schema.slug === 'panigale-v4-s' && view === 'rear-right') {
+      return `./assets/vehicles/${schema.slug}/scenes/${mode}/rear-right-v2.png`;
+    }
     return `./assets/vehicles/${schema.slug}/scenes/${mode}/${view}.webp`;
   }
 
