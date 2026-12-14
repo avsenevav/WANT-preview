@@ -21,12 +21,39 @@ data.push(
 data.push(...[{"id": 20, "brand": "BMW", "name": "X5", "price": 9500000, "source": "https://www.bmw.com/", "cat": "Авто", "type": "Автомобиль", "desc": "Ориентировочная виртуальная цена; не подтверждена дилером.", "delay": 3600, "emoji": "🚘", "img": "./assets/cbe4b64430d080f0.webp"}, {"id": 21, "brand": "MERCEDES-BENZ", "name": "G 500", "price": 18000000, "source": "https://www.mercedes-benz.com/", "cat": "Авто", "type": "Автомобиль", "desc": "Ориентировочная виртуальная цена; не подтверждена дилером.", "delay": 3600, "emoji": "🚘", "img": "./assets/cd6ce2c31f2d818a.webp"}, {"id": 22, "brand": "PORSCHE", "name": "911 Carrera", "price": 14500000, "source": "https://www.porsche.com/", "cat": "Авто", "type": "Автомобиль", "desc": "Ориентировочная виртуальная цена; не подтверждена дилером.", "delay": 3600, "emoji": "🚘", "img": "./assets/d847b10600728e74.webp"}]);
 const newAssets={"20": "./assets/cbe4b64430d080f0.webp", "21": "./assets/cd6ce2c31f2d818a.webp", "22": "./assets/d847b10600728e74.webp", "3": "./assets/66e3c65ddafbcd80.webp", "6": "./assets/eba22b9d674a8841.webp", "7": "./assets/662d9c188221d8d1.webp", "0": "./assets/93cfde00c84ccd9b.webp", "1": "./assets/ec9cefe1e7cae863.webp", "2": "./assets/products/moto/triumph-speed-triple-1200-rs-shop-v2.png", "5": "./assets/8ffa7c4530b97a2f.webp"};for(const p of data)if(newAssets[p.id])p.img=newAssets[p.id];
 const initial=WantState.initialState;let s;let page='discover',cat='Все',receipt=null,busy=false;const fmt=n=>n.toLocaleString('ru-RU'), money=n=>fmt(n)+' ₽', $=id=>document.getElementById(id);function save(){try{localStorage.setItem('want-v4',JSON.stringify(s))}catch(e){}}function go(p){page=p;render()}function category(c){cat=c;render()}function current(){return data.find(p=>(cat==='Все'||p.cat===cat)&&!s.seen.includes(p.id)&&!s.cart.includes(p.id)&&!s.owned.includes(p.id)&&!s.orders.some(o=>o.id===p.id))}function choose(add){const p=current();if(!p||busy)return;busy=true;const el=$('product');el.style.transform=`translateX(${add?350:-350}px) rotate(${add?15:-15}deg)`;el.style.opacity=0;setTimeout(()=>{s.seen.push(p.id);s.history.push(p.id);if(add)s.cart.push(p.id);busy=false;save();render();if(add)toast('Добавлено в корзину')},220)}function undo(){let id=s.history.pop();if(id===undefined)return;s.seen=s.seen.filter(x=>x!==id);s.cart=s.cart.filter(x=>x!==id);save();render()}function remove(id){s.cart=s.cart.filter(x=>x!==id);s.fast=(s.fast||[]).filter(x=>x!==id);s.premium=(s.premium||[]).filter(x=>x!==id);s.seen=s.seen.filter(x=>x!==id);s.history=s.history.filter(x=>x!==id);save();render()}const fee=p=>Math.min(10000,Math.round(p.price*.02)); const premium=p=>s.premium.includes(p.id); const duration=p=>p.delay/(premium(p)?2:1); const cost=p=>p.price+(!instantFor(p.id)&&premium(p)?fee(p):0); function togglePremium(id){if(instantFor(id))return;s.premium=s.premium.includes(id)?s.premium.filter(x=>x!==id):[...s.premium,id];save();render()} function cancelOrder(id){const o=s.orders.find(x=>x.id===id),p=data.find(x=>x.id===id);if(!o||o.end<=Date.now())return;const refund=p.price-Math.round(p.price*.05);if(!confirm(`Отменить заказ? Возврат ${money(refund)}, штраф ${money(p.price-refund)}.`))return;s.balance+=refund;s.orders=s.orders.filter(x=>x!==o);s.seen=s.seen.filter(x=>x!==id);save();render()}function accelerate(id){const o=s.orders.find(x=>x.id===id),p=data.find(x=>x.id===id),now=Date.now();if(!o||o.premium||o.end<=now||s.balance<fee(p))return;if(!confirm(`Ускорить доставку за ${money(fee(p))}?`))return;const t=Date.now();if(o.end<=t)return;s.balance-=fee(p);o.end=t+Math.ceil((o.end-t)/2);o.premium=true;save();render()}function checkout(){const total=data.filter(p=>s.cart.includes(p.id)).reduce((a,p)=>a+cost(p),0);if(!s.cart.length||total>s.balance)return;receipt={total,count:s.cart.length};s.balance-=total;for(const id of s.cart){const p=data.find(x=>x.id===id);s.orders.push({id,start:Date.now(),end:Date.now()+(instantFor(p.id)?0:duration(p)*1000),premium:!instantFor(p.id)&&premium(p)});}s.history=s.history.filter(x=>!s.cart.includes(x));s.cart=[];s.premium=[];s.fast=[];save();go('success')}function reset(){if(confirm('Сбросить баланс и все покупки?')){s=initial();cat='Все';save();go('discover')}}function toast(t){const e=document.createElement('div');e.className='toast';e.textContent=t;document.body.append(e);setTimeout(()=>e.remove(),1400)}function photo(p,cls=''){if(!p.img)return '';return `<img class="${cls}" src="${p.img}" alt="${p.type}" draggable="false" onerror="this.style.visibility='hidden'">`}function item(p,rem){return `<div class="item"><div style="position:relative;width:76px;height:76px;flex-shrink:0;background:#303033;border-radius:12px;display:grid;place-items:center"><span style="position:absolute;font-size:30px">${p.emoji}</span>${photo(p,'thumb').replace('class="thumb"','class="thumb" style="position:relative"')}</div><div class="detail"><strong>${p.name}</strong><br><small>${p.type}</small><div style="color:#ead3a5;margin-top:5px">${money(p.price)}</div></div>${rem?`<button class="remove" aria-label="Удалить" onclick="remove(${p.id})">×</button>`:''}</div>`}function sync(){const day=Math.floor(Date.now()/86400000);if(s.day===undefined){s.day=day;save()}else if(day>s.day){s.balance+=250000;s.day=day;save();toast('Ежедневный бюджет: +250 000 ₽');return true}return false} function claim(id){const o=s.orders.find(x=>x.id===id);if(!o||o.end>Date.now())return;s.orders=s.orders.filter(x=>x.id!==id);if(!s.owned.includes(id))s.owned.push(id);save();render();unbox(id)} function eta(o){const n=Math.max(0,Math.ceil((o.end-Date.now())/1000));return Math.floor(n/60)+':'+String(n%60).padStart(2,'0')}let view='all';function setView(v){view=v;render();return;const frame=document.querySelector('.bike-photo');if(!frame){render();return;}const t=s.installed||{};const key=v==='all'?(t.exhaust?'tuned':'stock'):v==='exhaust'?(t.exhaust?'exhaustTuned':'exhaustStock'):v;const img=frame.querySelector('img');img.src=bikeAssets[key];img.alt='Triumph Speed Triple 1200 RS — '+v;img.getAnimations().forEach(a=>a.cancel());if(!matchMedia('(prefers-reduced-motion: reduce)').matches)img.animate([{opacity:.45},{opacity:1}],{duration:220});frame.querySelector('.bike-tag').textContent=(v==='all'||v==='exhaust')?(t.exhaust?'AKRAPOVIČ · УСТАНОВЛЕН':'ЗАВОДСКОЙ ВЫХЛОП'):'ДЕТАЛЬ · ИЛЛЮСТРАЦИЯ';document.querySelectorAll('.chip[onclick^="setView"]').forEach(b=>b.classList.toggle('active',b.getAttribute('onclick')===`setView('${v}')`));}function install(id){const p=data.find(x=>x.id===id);if(!s.owned.includes(2)||!s.owned.includes(id)||!p.slot)return;s.installed=s.installed||{};s.installed[p.slot]=s.installed[p.slot]===id?null:id;save();render()}function bike(){const t=s.installed||{};const key=view==='all'?(t.exhaust?'tuned':'stock'):view==='exhaust'?(t.exhaust?'exhaustTuned':'exhaustStock'):view;return `<div class="bike-photo"><img src="${bikeAssets[view==='all'?'stock':key]}" alt="Triumph Speed Triple 1200 RS — ${view}">${view==='all'&&t.exhaust?`<img class="overlay" src="${exhaustLayer}" alt="Akrapovič">`: ''}<span class="bike-tag">${view==='all'||view==='exhaust'?(t.exhaust?'AKRAPOVIČ · УСТАНОВЛЕН':'ЗАВОДСКОЙ ВЫХЛОП'):'ДЕТАЛЬ · ИЛЛЮСТРАЦИЯ'}</span></div>`}function garage(){if(!s.owned.includes(2))return '';return `<h1>Мой гараж</h1><p class="muted">Speed Triple 1200 RS · 2025 · Jet Black</p>${bike()}<small>ИИ-иллюстрация · демонстрационные слои аксессуаров</small><div class="chips">${Object.entries({all:'Общий вид',exhaust:'Выхлоп',screen:'Ветровик',wheel:'Колесо',fork:'Вилка'}).map(([k,n])=>`<button class="chip ${view===k?'active':''}" onclick="setView('${k}')">${n}</button>`).join('')}</div><h2>Тюнинг</h2><p class="muted">Сменные детали накладываются на базовое изображение. Совмещение предварительное.</p>${data.filter(p=>p.slot&&p.cat==='Мото').map(p=>`<div class="summary">${item(p,false)}<button class="gold wide" ${s.owned.includes(p.id)?'':'disabled'} onclick="install(${p.id})">${s.installed?.[p.slot]===p.id?'Вернуть сток':s.owned.includes(p.id)?'Установить':'Сначала получи заказ'}</button></div>`).join('')}<button class="chip" onclick="cat='Мото';go('discover')">В мотомагазин</button>`}
-const homeAssets={"day": "./assets/4375cec675538c33.webp", "mountain": "./assets/products/window-views/mountain.jpg", "sea": "./assets/products/window-views/sea.jpg", "night": "./assets/products/window-views/night-city.jpg", "bed": "./assets/73c5db7ae082a4e0.webp", "bath": "./assets/fcf88db57f36528d.webp"}; const spaces={"auto": "./assets/17cbb8d9f4e29847.webp", "water": "./assets/e421084f03bd4df2.webp", "air": "./assets/bd2a06c42cf20276.webp"};  spaces.auto="./assets/b47663143266d580.webp"; spaces.moto="./assets/e20702ac829c507c.webp"; const wardrobeAsset="./assets/80b93f1a778f85a8.webp"; const transportNames={auto:'Авто',moto:'Мото',water:'Водный транспорт',air:'Авиа'};let transport='moto',room='living';const views=[['day','Голубое небо',0],['mountain','Горы',150000],['sea','Море',200000],['night','Ночной город',100000]];for(let i=1;i<views.length;i++){const [key,name,price]=views[i];data.push({id:100+i,name,brand:'WANT. HOME',cat:'Виды из окна',type:'Виртуальный вид',price,desc:'Чистая панорама без комнаты и мебели',delay:300,emoji:'🏙️',img:homeAssets[key],source:''})}function transportBar(){return `<div class="chips">${Object.entries(transportNames).map(([k,n])=>`<button class="chip ${transport===k?'active':''}" onclick="transport='${k}';render()">${n}</button>`).join('')}</div>`}const roomAssets={"living_day": "./assets/2e539921ea2816f2.webp", "living_mountain": "./assets/12b6989e6c612c69.webp", "living_sea": "./assets/075a209deb3ee133.webp", "living_night": "./assets/44ab671c79f8e796.webp", "bed_day": "./assets/b5d638786b699d5d.webp", "bed_mountain": "./assets/351dae34981e1e36.webp", "bed_sea": "./assets/6e7c8ce3f08885ac.webp", "bed_night": "./assets/4cd106ceb8bbcdca.webp", "bath_day": "./assets/7634cb5396b2b138.webp", "bath_mountain": "./assets/57acf904b3685b71.webp", "bath_sea": "./assets/f7d1b5fa604fccbc.webp", "bath_night": "./assets/1bf43bd58c88ac8f.webp"};
+const homeAssets={
+  day:'',
+  city:'./assets/products/window-views/day-city.webp',
+  mountain:'./assets/products/window-views/mountain.webp',
+  sea:'./assets/products/window-views/sea.webp',
+  night:'./assets/products/window-views/night-city.webp',
+  bed:'./assets/73c5db7ae082a4e0.webp',
+  bath:'./assets/fcf88db57f36528d.webp',
+};
+const spaces={auto:'./assets/17cbb8d9f4e29847.webp',water:'./assets/e421084f03bd4df2.webp',air:'./assets/bd2a06c42cf20276.webp'};
+spaces.auto='./assets/b47663143266d580.webp';
+spaces.moto='./assets/e20702ac829c507c.webp';
+const wardrobeAsset='./assets/80b93f1a778f85a8.webp';
+const transportNames={auto:'Авто',moto:'Мото',water:'Водный транспорт',air:'Авиа'};
+let transport='auto',room='living';
+const views=[
+  ['day','Голубое небо',0,null],
+  ['city','Дневной город',100000,104],
+  ['mountain','Горы',150000,101],
+  ['sea','Море',200000,102],
+  ['night','Ночной город',100000,103],
+];
+for(const [key,name,price,id] of views){
+  if(id===null)continue;
+  data.push({id,name,brand:'WANT. HOME',cat:'Виды из окна',type:'Виртуальный вид',price,desc:'Чистая панорама без комнаты и мебели',delay:300,emoji:'🏙️',img:homeAssets[key],source:''});
+}
+function transportBar(){return `<div class="chips">${Object.entries(transportNames).map(([k,n])=>`<button class="chip ${transport===k?'active':''}" onclick="transport='${k}';render()">${n}</button>`).join('')}</div>`}
+const roomAssets={"living_day":"./assets/2e539921ea2816f2.webp","living_mountain":"./assets/12b6989e6c612c69.webp","living_sea":"./assets/075a209deb3ee133.webp","living_night":"./assets/44ab671c79f8e796.webp","bed_day":"./assets/b5d638786b699d5d.webp","bed_mountain":"./assets/351dae34981e1e36.webp","bed_sea":"./assets/6e7c8ce3f08885ac.webp","bed_night":"./assets/4cd106ceb8bbcdca.webp","bath_day":"./assets/7634cb5396b2b138.webp","bath_mountain":"./assets/57acf904b3685b71.webp","bath_sea":"./assets/f7d1b5fa604fccbc.webp","bath_night":"./assets/1bf43bd58c88ac8f.webp"};
 function home(){const key=s.homeView||'day';return `<h1>Мой дом</h1><div class="chips">${Object.entries({living:'Зал',bed:'Спальня',bath:'Санузел',wardrobe:'Гардеробная'}).map(([k,n])=>`<button class="chip ${room===k?'active':''}" onclick="room='${k}';render()">${n}</button>`).join('')}</div>${room==='wardrobe'?wardrobe():layeredHome(key)}${room==='wardrobe'?'':`<h3>Вид из окна</h3><div class="viewgrid">${views.map(([k,n,p],i)=>{const id=100+i,owned=i===0||s.owned.includes(id),pending=s.orders.some(o=>o.id===id),inCart=s.cart.includes(id);return `<div class="summary"><img src="${roomAssets[room+'_'+k]}" alt="${n}"><strong>${n}</strong><small>${p?money(p):'Включён'}</small><button class="chip" ${key===k||pending?'disabled':''} onclick="selectHome(${i})">${key===k?'Установлен':owned?'Выбрать':pending?'В заказах':inCart?'В корзине':'В корзину'}</button></div>`}).join('')}</div>`}` }
 function wardrobe(){const clothes=data.filter(p=>s.owned.includes(p.id)&&['Одежда','Обувь'].includes(p.cat));return `<div class="home-photo"><img src="${wardrobeAsset}" alt="Гардеробная"></div><h3>Моя одежда</h3>${clothes.length?clothes.map(p=>item(p,false)).join(''):'<p class="muted">Гардеробная пока пуста. Здесь появятся полученные предметы одежды.</p>'}`}
-function selectHome(i){if(i===0||s.owned.includes(100+i)){s.homeView=views[i][0];save();render()}else{if(!s.cart.includes(100+i))s.cart.push(100+i);save();go('cart')}}
+function selectHome(i){const [key,,,id]=views[i]||[];if(!key)return;if(id===null||s.owned.includes(id)){s.homeView=key;save();render()}else quickAdd(id)}
 function unbox(id){const p=data.find(x=>x.id===id);const el=document.createElement('div');el.className='unbox';el.innerHTML=`<div class="summary"><div class="check">✓</div>${p.img?`<img src="${p.img}" alt="${p.name}">`:''}<h2>${p.name}</h2><p>Теперь это твоё!</p><button class="gold wide">Продолжить</button></div>`;el.querySelector('button').onclick=()=>el.remove();document.body.append(el)}
-function quickAdd(id){if(!s.cart.includes(id)&&!s.owned.includes(id)&&!s.orders.some(o=>o.id===id)){s.cart.push(id);save()}go('cart')}
+function quickAdd(id){if(s.cart.includes(id)||s.owned.includes(id)||s.orders.some(o=>o.id===id))return;s.cart.push(id);save();render();toast('Добавлено в корзину')}
 function furnish(id){const p=data.find(x=>x.id===id);if(!s.owned.includes(id))return;s.furniture=s.furniture||{};if(s.furniture[p.type]===id)delete s.furniture[p.type];else s.furniture[p.type]=id;save();render()}
 const navIcons={"discover": "<path d=\"M3 9h18l-2-5H5zM4 9v11h16V9M9 20v-6h6v6\"/>", "cart": "<path d=\"M3 3h2l3 13h11l2-9H6M9 21h.01M18 21h.01\"/>", "orders": "<rect x=\"4\" y=\"5\" width=\"16\" height=\"16\" rx=\"2\"/><path d=\"M9 3h6v4H9zM8 12h8M8 16h6\"/>", "owned": "<path d=\"m3 7 9-4 9 4v10l-9 4-9-4zM3 7l9 4 9-4M12 11v10\"/>", "garage": "<path d=\"m3 10 9-7 9 7v11H3zM7 21V12h10v9M7 16h10\"/>", "home": "<path d=\"m3 10 9-7 9 7M5 9v12h14V9M10 21v-7h4v7\"/>"};function navIcon(p){return `<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${navIcons[p]}</svg>`;}
 function vehicleGarage(){const list=data.filter(p=>p.cat===(transport==='auto'?'Авто':'Мото')&&!p.slot&&s.owned.includes(p.id));return `<h1>${transport==='auto'?'Мои автомобили':'Мои мотоциклы'}</h1><div class="vehicle-list">${list.filter(p=>p.id!==2).map(p=>`<div class="summary"><img src="${p.img}" alt="${p.name}"><h3>${p.brand} ${p.name}</h3></div>`).join('')}</div>${!list.length?`<div class="bike-photo"><img src="${spaces[transport]}" alt="Гараж"></div><p>Гараж пока пуст</p>`:''}<button class="gold wide" onclick="cat='${transport==='auto'?'Авто':'Мото'}';go('discover')">В магазин</button>`}
@@ -70,11 +97,11 @@ data.push(
 );
 const bathroomProductIds=[42,43,44,45,46];
 const bathroomProductArt={
-  42:'./assets/home/bath-toilet.png',
-  43:'./assets/home/bath-sink.png',
-  44:'./assets/home/bath-mirror.png',
-  45:'./assets/home/bath-plant.png',
-  46:'./assets/home/bath-shower.png'
+  42:'./assets/home/bath-toilet.webp',
+  43:'./assets/home/bath-sink.webp',
+  44:'./assets/home/bath-mirror.webp',
+  45:'./assets/home/bath-plant.webp',
+  46:'./assets/home/bath-shower.webp'
 };
 const bathroomLayers={
   42:'./assets/home/overlays-v2/toilet.png',
@@ -198,6 +225,11 @@ if(Object.keys(s.carInstalled||{}).length){s.carInstalled={};productStateMigrate
 if(Object.keys(s.vehiclePaint||{}).length){s.vehiclePaint={};productStateMigrated=true}
 if(productStateMigrated)save();
 for(let index=data.length-1;index>=0;index-=1)if(data[index].legacy)data.splice(index,1);
+const optimizedProductAssets={
+  0:'./assets/products/bianco-z030tl-01bs-v2.webp',
+  2:'./assets/products/moto/triumph-speed-triple-1200-rs-shop-v2.webp',
+};
+for(const product of data)if(optimizedProductAssets[product.id])product.img=optimizedProductAssets[product.id];
 const LOCAL_TEST_CREDIT_ID='local-billion-2026-12-13',LOCAL_TEST_CREDIT_AMOUNT=1000000000;
 const balanceBeforeLocalTestCredit=s.balance;
 const localTestCreditEnabled=location.protocol==='file:'||['status-bureau.ru','www.status-bureau.ru'].includes(location.hostname);
@@ -217,6 +249,11 @@ const oldVehicle=vehicleGarage;vehicleGarage=function(){if(transport!=='auto'||!
 function instantFor(id){return (s.fast||[]).includes(id)}
 function toggleFast(id){s.fast=s.fast||[];const enable=!instantFor(id);s.fast=enable?[...s.fast,id]:s.fast.filter(x=>x!==id);if(enable)s.premium=(s.premium||[]).filter(x=>x!==id);save();render()}
 function allFast(on){s.fast=on?[...s.cart]:[];if(on)s.premium=[];save();render()}
+function allPremium(on){
+  s.premium=on?[...s.cart]:[];
+  if(on)s.fast=[];
+  save();render();
+}
 function claimAll(){const ids=s.orders.filter(o=>o.end<=Date.now()).map(o=>o.id);s.owned=[...new Set([...s.owned,...ids])];s.orders=s.orders.filter(o=>!ids.includes(o.id));save();render();toast('Получено: '+ids.length)}
 let selectedVehicle=null,vehicleView='front-left';
 function selectVehicle(id){selectedVehicle=id;vehicleView='front-left';render()}
@@ -227,17 +264,17 @@ function decorate(keys){const app=$('app');if(page==='cart'){const first=app.que
 function wrapGroup(name,els,key){const d=document.createElement('details');d.className='fold';d.dataset.key=key;const h=document.createElement('summary');h.textContent=name;d.append(h);const b=document.createElement('div');b.className='fold-body';d.append(b);els[0].before(d);els.forEach(e=>b.append(e))}
 
 /* Current product iteration: empty rooms, resale and true multi-frame vehicle rotation. */
-spaces.auto='./assets/garages/auto-garage-v2.png';
-spaces.moto='./assets/garages/moto-garage-v2.png';
+spaces.auto='./assets/garages/auto-garage-v2.webp';
+spaces.moto='./assets/garages/moto-garage-v2.webp';
 Object.assign(roomAssets,{
-  living_day:'./assets/home/living-empty-day.png',
-  living_mountain:'./assets/home/living-empty-mountain.png',
-  living_sea:'./assets/home/living-empty-sea.png',
-  living_night:'./assets/home/living-empty-night.png',
-  bed_day:'./assets/home/bed-empty-day.png',
-  bed_mountain:'./assets/home/bed-empty-mountain.png',
-  bed_sea:'./assets/home/bed-empty-sea.png',
-  bed_night:'./assets/home/bed-empty-night.png',
+  living_day:'./assets/home/living-empty-day.webp',
+  living_mountain:'./assets/home/living-empty-mountain.webp',
+  living_sea:'./assets/home/living-empty-sea.webp',
+  living_night:'./assets/home/living-empty-night.webp',
+  bed_day:'./assets/home/bed-empty-day.webp',
+  bed_mountain:'./assets/home/bed-empty-mountain.webp',
+  bed_sea:'./assets/home/bed-empty-sea.webp',
+  bed_night:'./assets/home/bed-empty-night.webp',
   bath:'./assets/home/bath-empty.png'
 });
 const bedroomFurnishedAssets={
@@ -329,7 +366,7 @@ reset=async function(){
     cancelLabel:'Не сбрасывать',
   });
   if(!confirmed)return;
-  s=initial();cat='Все';save();go('discover');
+  s=initial();cat='Все';transport='auto';selectedVehicle=null;vehicleView='front-left';save();go('discover');
 };
 
 async function sell(id){
@@ -355,7 +392,8 @@ async function sell(id){
   if(id===20)s.carInstalled={};
   for(const [vehicleId,partId] of Object.entries(s.vehicleExhaust||{}))if(Number(vehicleId)===id||partId===id)delete s.vehicleExhaust[vehicleId];
   if(WantScenes.VEHICLE_SCHEMAS[id])delete s.vehiclePaint[id];
-  if(id>=101&&id<=103&&s.homeView===views[id-100]?.[0])s.homeView='day';
+  const soldView=views.find(([, , ,viewId])=>viewId===id);
+  if(soldView&&s.homeView===soldView[0])s.homeView='day';
   if(selectedVehicle===id)selectedVehicle=null;
   save();render();toast(`Продано за ${money(refund)}`);
 }
@@ -367,13 +405,16 @@ function roomCompletionMarkup(roomKey){
 
 function roomSceneImages(roomKey,key,{testIds=false}={}){
   const assets=WantScenes.roomSceneAssets(roomKey,key,s.owned),label=WantScenes.ROOM_SCHEMAS[roomKey].label;
+  const mediaAttrs=testIds
+    ? ' loading="eager" decoding="async" fetchpriority="high" width="1600" height="900"'
+    : ' loading="lazy" decoding="async" fetchpriority="low" width="1600" height="900"';
   if(assets.composition==='background-foreground'){
     const background=assets.backgroundType==='sky'
       ? `<div class="room-scene-background room-scene-sky" role="img" aria-label="${label}: голубое небо"${testIds?' data-testid="room-scene-background"':''}></div>`
-      : `<img class="room-scene-background" src="${assets.background}" alt="${label}: вид ${assets.view}"${testIds?' data-testid="room-scene-background"':''}>`;
-    return `${background}<img class="room-scene-foreground" src="${assets.foreground}" alt=""${testIds?' data-testid="room-scene-foreground"':''}>`;
+      : `<img class="room-scene-background" src="${assets.background}" alt="${label}: вид ${assets.view}"${mediaAttrs}${testIds?' data-testid="room-scene-background"':''}>`;
+    return `${background}<img class="room-scene-foreground" src="${assets.foreground}" alt=""${mediaAttrs}${testIds?' data-testid="room-scene-foreground"':''}>`;
   }
-  return `<img class="room-scene-static" src="${assets.image}" alt="${label}"${testIds?' data-testid="room-scene-image"':''}>`;
+  return `<img class="room-scene-static" src="${assets.image}" alt="${label}"${mediaAttrs}${testIds?' data-testid="room-scene-image"':''}>`;
 }
 
 function roomScene(roomKey,key){
@@ -397,7 +438,7 @@ function roomProductControl(id){
 
 home=function(){
   const key=s.homeView||'day',supportsView=room==='living'||room==='bed';
-  const viewSection=supportsView?`<h3>Вид из окна</h3><div class="viewgrid">${views.map(([k,n,p],i)=>{const id=100+i,owned=i===0||s.owned.includes(id),pending=s.orders.some(o=>o.id===id),inCart=s.cart.includes(id);return `<div class="summary"><div class="room-view-preview" aria-label="${n}">${roomSceneImages(room,k)}</div><strong>${n}</strong><small>${p?money(p):'Включён'}</small><button class="chip" ${key===k||pending?'disabled':''} onclick="selectHome(${i})">${key===k?'Установлен':owned?'Выбрать':pending?'В заказах':inCart?'В корзине':'В корзину'}</button></div>`}).join('')}</div>`:'';
+  const viewSection=supportsView?`<h3>Вид из окна</h3><div class="viewgrid">${views.map(([k,n,p,id],i)=>{const owned=id===null||s.owned.includes(id),pending=id!==null&&s.orders.some(o=>o.id===id),inCart=id!==null&&s.cart.includes(id);return `<div class="summary"${id===null?'':` data-product-id="${id}"`}><div class="room-view-preview" aria-label="${n}">${roomSceneImages(room,k)}</div><strong>${n}</strong><small>${p?money(p):'Включён'}</small><button class="chip" ${key===k||pending||inCart?'disabled':''} onclick="selectHome(${i})">${key===k?'Установлен':owned?'Выбрать':pending?'В заказах':inCart?'В корзине':'В корзину'}</button></div>`}).join('')}</div>`:'';
   const roomProducts=room==='bath'?bathroomProductIds:room==='bed'?bedroomProductIds:[];
   const furnishing=roomProducts.length?`<h3>Обстановка</h3>${roomProducts.map(roomProductControl).join('')}`:'';
   const chips=Object.entries({living:'Зал',bed:'Спальня',bath:'Санузел',wardrobe:'Гардеробная'}).map(([k,n])=>{const state=WantScenes.roomState(k,s.owned);return `<button class="chip room-chip ${room===k?'active':''}" onclick="room='${k}';render()" aria-label="${n}, заполнено ${state.percent}%"><span>${n}</span><small>${state.percent}%</small></button>`}).join('');
@@ -414,7 +455,7 @@ function emptyGarage(kind){
   const hasCatalog=kind==='auto'||kind==='moto',category=kind==='auto'?'Авто':'Мото';
   const message=hasCatalog?'Купленный транспорт появится здесь.':'Это пространство пока пусто. Каталог появится позже.';
   const action=hasCatalog?`<button class="gold wide" onclick="cat='${category}';go('discover')">В магазин</button>`:'<button class="gold wide" disabled>Каталог появится позже</button>';
-  return `<section class="garage-space" data-testid="garage-empty" data-transport="${kind}"><h1>Гараж пока пуст</h1><div class="bike-photo garage-empty"><img src="${spaces[kind]}" alt="${transportNames[kind]}"></div><p class="muted">${message}</p>${action}</section>`;
+  return `<section class="garage-space" data-testid="garage-empty" data-transport="${kind}"><h1>Гараж пока пуст</h1><div class="bike-photo garage-empty"><img src="${spaces[kind]}" alt="${transportNames[kind]}" loading="eager" decoding="async" fetchpriority="high" width="1920" height="1080"></div><p class="muted">${message}</p>${action}</section>`;
 }
 
 function selectVehicleView(view){if(!WantScenes.VEHICLE_VIEWS.some(item=>item.key===view))return;vehicleView=view;render()}
@@ -435,7 +476,7 @@ newGarage=function(){
   const scene=WantScenes.vehicleScenePath(p.id,vehicleView,s.vehicleExhaust,s.carRims),mode=isMoto?(vehicleView==='rear-right'&&Number(s.vehicleExhaust?.[p.id])===WantScenes.AKRAPOVIC_PRODUCT_ID?'akrapovic':'stock'):WantScenes.carRimMode(p.id,s.carRims);
   const viewLabel=WantScenes.VEHICLE_VIEWS.find(item=>item.key===vehicleView)?.label||WantScenes.VEHICLE_VIEWS[0].label;
   const galleryArrows='<button type="button" class="vehicle-gallery-arrow vehicle-gallery-arrow-prev" aria-label="Предыдущий ракурс" onclick="stepVehicleView(-1)">‹</button><button type="button" class="vehicle-gallery-arrow vehicle-gallery-arrow-next" aria-label="Следующий ракурс" onclick="stepVehicleView(1)">›</button>';
-  return `<h1>${p.brand} ${p.name}</h1><div class="chips">${list.map(x=>`<button class="chip ${x.id===p.id?'active':''}" onclick="selectVehicle(${x.id})">${x.name}</button>`).join('')}</div><div class="sticky-vehicle"><figure class="vehicle-gallery" data-testid="vehicle-gallery" data-vehicle-id="${p.id}" data-view="${vehicleView}" data-mode="${mode}" data-rim-id="${isMoto?'':installedRimId||''}"><img src="${scene}" alt="${p.name}: ${viewLabel.toLowerCase()}" data-testid="vehicle-scene">${installedBadges}${galleryArrows}</figure></div>${isMoto?`<details data-key="tuning" class="fold"><summary>Тюнинг · выхлопная система</summary><div class="fold-body">${exhaustControl}</div></details>`:carControl}<button class="gold wide" onclick="cat='${p.cat}';go('discover')">В магазин</button>`;
+  return `<h1>${p.brand} ${p.name}</h1><div class="chips">${list.map(x=>`<button class="chip ${x.id===p.id?'active':''}" onclick="selectVehicle(${x.id})">${x.name}</button>`).join('')}</div><div class="sticky-vehicle"><figure class="vehicle-gallery" data-testid="vehicle-gallery" data-vehicle-id="${p.id}" data-view="${vehicleView}" data-mode="${mode}" data-rim-id="${isMoto?'':installedRimId||''}"><img src="${scene}" alt="${p.name}: ${viewLabel.toLowerCase()}" data-testid="vehicle-scene" draggable="false" loading="eager" decoding="async" fetchpriority="high" width="1600" height="900">${installedBadges}${galleryArrows}</figure></div>${isMoto?`<details data-key="tuning" class="fold"><summary>Тюнинг · выхлопная система</summary><div class="fold-body">${exhaustControl}</div></details>`:carControl}<button class="gold wide" onclick="cat='${p.cat}';go('discover')">В магазин</button>`;
 };
 
 const BALANCE_ANIMATION_MS=900;
@@ -471,11 +512,137 @@ function renderBalance(){
   balanceAnimationFrame=requestAnimationFrame(step);
 }
 
+const preloadedImages=new Set();
+function preloadImage(source){
+  if(!source||preloadedImages.has(source))return;
+  preloadedImages.add(source);
+  const image=new Image();
+  image.decoding='async';
+  image.src=source;
+  image.decode?.().catch(()=>{});
+}
+
+photo=function(p,cls=''){
+  if(!p.img)return '';
+  const isThumb=cls.split(/\s+/).includes('thumb');
+  const priority=isThumb
+    ? 'loading="lazy" decoding="async" fetchpriority="low"'
+    : 'loading="eager" decoding="async" fetchpriority="high"';
+  return `<img class="${cls}" src="${p.img}" alt="${p.type}" draggable="false" ${priority} onerror="this.style.visibility='hidden'">`;
+};
+
+function productDescriptionMarkup(p,key=`product-description-${p.id}`){
+  return `<details class="product-description" data-key="${key}"><summary>Описание</summary><p class="muted">${p.desc}</p></details>`;
+}
+
+function getProductDialog(){
+  let dialog=document.querySelector('dialog.product-detail-dialog');
+  if(dialog)return dialog;
+  dialog=document.createElement('dialog');
+  dialog.className='product-detail-dialog';
+  document.body.append(dialog);
+  return dialog;
+}
+
+function openProductCard(id){
+  const p=data.find(product=>product.id===id);
+  if(!p)return;
+  const dialog=getProductDialog(),returnFocus=document.activeElement;
+  const owned=s.owned.includes(id),pending=s.orders.some(order=>order.id===id),inCart=s.cart.includes(id);
+  const source=p.source?`<small><a href="${p.source}" target="_blank" rel="noopener">Источник / сайт бренда</a></small>`:'';
+  const actionLabel=owned?'Уже получено':pending?'В доставке':inCart?'В корзине':'＋ В корзину';
+  dialog.innerHTML=`<div class="product-detail-shell"><button type="button" class="product-detail-x" aria-label="Скрыть карточку">×</button><article class="card product-detail-card"><div class="photo ${p.cat==='Виды из окна'?'window-view-photo':''}"><div class="fallback">${p.emoji}</div>${photo(p)}<span class="pill">${p.cat} · Виртуальный товар</span></div><div class="info"><div class="brand">${p.brand}</div><h2>${p.name}</h2>${productDescriptionMarkup(p,`dialog-description-${p.id}`)}<div class="product-detail-type">${p.type}</div>${source}<div class="line"><div class="price">${money(p.price)}</div><small>0 ₽ реальных</small></div></div></article><div class="product-detail-actions"><button type="button" class="chip" data-product-close>Закрыть</button><button type="button" class="gold" data-product-add ${owned||pending||inCart?'disabled':''}>${actionLabel}</button></div></div>`;
+  const close=()=>dialog.close();
+  dialog.querySelector('.product-detail-x').onclick=close;
+  dialog.querySelector('[data-product-close]').onclick=close;
+  const add=dialog.querySelector('[data-product-add]');
+  if(!add.disabled)add.onclick=()=>{quickAdd(id);dialog.close()};
+  dialog.onclick=event=>{if(event.target===dialog)dialog.close()};
+  dialog.addEventListener('close',()=>requestAnimationFrame(()=>returnFocus?.isConnected&&returnFocus.focus()),{once:true});
+  dialog.showModal();
+}
+
+function bindContextProductCards(app){
+  if(page!=='home'&&page!=='garage')return;
+  app.querySelectorAll('.item[data-product-id],.viewgrid .summary[data-product-id]').forEach(row=>{
+    const id=Number(row.dataset.productId);
+    if(!data.some(product=>product.id===id))return;
+    row.classList.add('context-product-link');
+    row.setAttribute('role','button');
+    row.tabIndex=0;
+    row.setAttribute('aria-label',`Открыть товар: ${data.find(product=>product.id===id).name}`);
+    const activate=event=>{
+      if(event.target.closest('button,a,input,label,summary'))return;
+      openProductCard(id);
+    };
+    row.addEventListener('click',activate);
+    row.addEventListener('keydown',event=>{
+      if(event.key!=='Enter'&&event.key!==' ')return;
+      if(event.target.closest('button,a,input,label,summary'))return;
+      event.preventDefault();openProductCard(id);
+    });
+  });
+}
+
+function addCartPremiumControl(app){
+  const products=data.filter(product=>s.cart.includes(product.id));
+  if(!products.length)return;
+  const checkout=[...app.querySelectorAll(':scope > .summary')].at(-1);
+  const deliveryLine=[...(checkout?.querySelectorAll('.line')||[])].find(line=>line.querySelector('.muted')?.textContent.trim()==='Доставка');
+  if(!deliveryLine)return;
+  const premiumFee=products.reduce((total,product)=>total+fee(product),0);
+  const control=document.createElement('label');
+  control.className='cart-premium-all';
+  control.innerHTML=`<input type="checkbox" data-testid="cart-premium-all" aria-label="Премиум-доставка для всей корзины"> <span><strong>Премиум-доставка для всей корзины</strong><small>Все товары вдвое быстрее · ${money(premiumFee)}</small></span>`;
+  const input=control.querySelector('input'),premiumIds=new Set(s.premium||[]);
+  input.checked=products.every(product=>premiumIds.has(product.id));
+  input.indeterminate=products.some(product=>premiumIds.has(product.id))&&!input.checked;
+  input.onchange=()=>allPremium(input.checked);
+  deliveryLine.after(control);
+}
+
+function bindVehicleSwipe(app){
+  const gallery=app.querySelector('[data-testid="vehicle-gallery"]');
+  if(!gallery)return;
+  let pointerId=null,startX=0,startY=0,lastX=0,lastY=0;
+  gallery.addEventListener('pointerdown',event=>{
+    if(event.target.closest('.vehicle-gallery-arrow'))return;
+    pointerId=event.pointerId;startX=lastX=event.clientX;startY=lastY=event.clientY;
+    gallery.setPointerCapture?.(event.pointerId);
+    gallery.classList.add('is-swiping');
+  });
+  gallery.addEventListener('pointermove',event=>{if(pointerId===event.pointerId){lastX=event.clientX;lastY=event.clientY}});
+  const finish=event=>{
+    if(pointerId!==event.pointerId)return;
+    const dx=lastX-startX,dy=lastY-startY;
+    pointerId=null;gallery.classList.remove('is-swiping');
+    if(Math.abs(dx)>=50&&Math.abs(dx)>Math.abs(dy))stepVehicleView(dx<0?1:-1);
+  };
+  gallery.addEventListener('pointerup',finish);
+  gallery.addEventListener('pointercancel',event=>{if(pointerId===event.pointerId){pointerId=null;gallery.classList.remove('is-swiping')}});
+  const id=Number(gallery.dataset.vehicleId),other=WantScenes.VEHICLE_VIEWS.find(view=>view.key!==vehicleView)?.key;
+  if(other)preloadImage(WantScenes.vehicleScenePath(id,other,s.vehicleExhaust,s.carRims));
+}
+
 let decoratedPage=null;
 decorate=function(keys){
   const app=$('app'),enteringPage=decoratedPage!==page;decoratedPage=page;
   if(page==='discover'){
     app.querySelector('.progress')?.remove();
+    const info=app.querySelector('#product .info'),description=info?.querySelector(':scope > p.muted'),heading=info?.querySelector('h2'),product=current();
+    if(info&&description&&heading&&product){
+      const disclosure=document.createElement('details');
+      disclosure.className='product-description';
+      disclosure.dataset.key=`product-description-${product.id}`;
+      disclosure.innerHTML=`<summary>Описание</summary><p class="muted">${description.textContent}</p>`;
+      heading.after(disclosure);description.remove();
+      const descriptionToggle=disclosure.querySelector('summary');
+      for(const eventName of ['pointerdown','pointermove','pointerup','pointercancel'])descriptionToggle.addEventListener(eventName,event=>event.stopPropagation());
+      descriptionToggle.addEventListener('click',event=>event.stopPropagation());
+      const next=data.find(candidate=>candidate.id!==product.id&&(cat==='Все'||candidate.cat===cat)&&!s.seen.includes(candidate.id)&&!s.cart.includes(candidate.id)&&!s.owned.includes(candidate.id)&&!s.orders.some(order=>order.id===candidate.id));
+      const schedule=window.requestIdleCallback?callback=>window.requestIdleCallback(callback,{timeout:800}):callback=>setTimeout(callback,80);
+      if(next?.img)schedule(()=>preloadImage(next.img));
+    }
     const actions=app.querySelector('.actions');
     if(actions&&s.history.length){
       const returnButton=document.createElement('button');
@@ -500,7 +667,11 @@ decorate=function(keys){
     }
   }
   if(page==='garage'&&(transport==='water'||transport==='air'))app.innerHTML=transportBar()+emptyGarage(transport);
-  if(page==='cart'){const first=app.querySelector('.summary input');if(first)first.indeterminate=s.cart.some(instantFor)&&!s.cart.every(instantFor)}
+  if(page==='cart'){
+    const instantAll=app.querySelector('input[onchange^="allFast"]');
+    if(instantAll)instantAll.indeterminate=s.cart.some(instantFor)&&!s.cart.every(instantFor);
+    addCartPremiumControl(app);
+  }
   if(page==='orders'){
     const rows=[...app.querySelectorAll(':scope > .summary')];
     if(rows.length){const groups={};rows.forEach((row,i)=>{const p=data.find(x=>x.id===s.orders[i]?.id);(groups[p?.cat||'Заказы']??=[]).push(row)});for(const [name,els] of Object.entries(groups))wrapGroup(name,els,'order-'+name);const button=document.createElement('button');button.className='gold wide';button.textContent='Забрать все';button.disabled=!s.orders.some(o=>o.end<=Date.now());button.onclick=claimAll;app.insertBefore(button,app.lastElementChild)}
@@ -524,6 +695,8 @@ decorate=function(keys){
     for(const head of heads){let els=[],node=head.nextElementSibling;while(node&&node.tagName!=='H3'){els.push(node);node=node.nextElementSibling}if(els.length){wrapGroup(head.textContent,els,page+'-'+head.textContent);head.remove()}}
   }
   if(page==='owned'||(page==='home'&&room==='wardrobe'))app.querySelectorAll('.item[data-product-id]').forEach(row=>{const id=Number(row.dataset.productId),p=data.find(x=>x.id===id);if(!p||row.querySelector('.sell'))return;const button=document.createElement('button');button.className='chip sell';button.textContent=`Продать · ${money(Math.round(p.price*.5))}`;button.onclick=()=>sell(id);row.append(button)});
+  bindContextProductCards(app);
+  if(page==='garage')bindVehicleSwipe(app);
   app.querySelectorAll('details').forEach(element=>element.open=keys.includes(element.dataset.key)||(page==='orders'&&enteringPage));
   renderBalance();
 };

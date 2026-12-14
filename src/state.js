@@ -1,6 +1,6 @@
 (function exposeWantState(globalScope) {
   const STORAGE_KEY = 'want-v4';
-  const HOME_VIEWS = new Set(['day', 'night', 'mountain', 'sea']);
+  const HOME_VIEWS = new Set(['day', 'city', 'night', 'mountain', 'sea']);
 
   const initialState = () => ({
     balance: 10000000,

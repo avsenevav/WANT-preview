@@ -1,5 +1,5 @@
 (function exposeWantScenes(globalScope) {
-  const HOME_VIEWS = ['day', 'mountain', 'sea', 'night'];
+  const HOME_VIEWS = ['day', 'city', 'mountain', 'sea', 'night'];
 
   const ROOM_SCHEMAS = {
     living: {
@@ -95,12 +95,13 @@
     const state = roomState(roomKey, ownedIds);
     if (schema.composition === 'background-foreground') {
       const defaultSky = view === HOME_VIEWS[0];
+      const backgroundView = view === 'city' ? 'day' : view;
       return {
         room: roomKey,
         view,
         mask: state.mask,
         composition: schema.composition,
-        background: defaultSky ? null : `./assets/home/${roomKey}-empty-${view}.png`,
+        background: defaultSky ? null : `./assets/home/${roomKey}-empty-${backgroundView}.webp`,
         backgroundType: defaultSky ? 'sky' : 'image',
         foreground: `./assets/home/scenes/${roomKey}/foreground/${state.mask}.webp`,
         image: null,
@@ -140,7 +141,7 @@
     }
     if (schema.type === 'car') mode = carRimMode(vehicleId, carRims);
     if (schema.slug === 'panigale-v4-s' && view === 'rear-right') {
-      return `./assets/vehicles/${schema.slug}/scenes/${mode}/rear-right-v2.png`;
+      return `./assets/vehicles/${schema.slug}/scenes/${mode}/rear-right-v2.webp`;
     }
     return `./assets/vehicles/${schema.slug}/scenes/${mode}/${view}.webp`;
   }
