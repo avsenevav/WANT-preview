@@ -48,5 +48,6 @@
 .photo.window-view-photo{aspect-ratio:16/9;background:#202124}
 .photo.window-view-photo img{object-fit:cover;background:#202124}
 .stamp.stamp-right{left:auto;right:25px;transform:rotate(12deg)}
-.return-product{flex:0 0 auto;align-self:stretch;min-width:94px;border-radius:16px;font-weight:650}
+.return-product{display:inline-flex;align-items:center;justify-content:center;gap:7px;flex:0 0 auto;align-self:stretch;min-width:104px;border-radius:16px;font-weight:650}
+.return-product-icon{width:24px;height:19px;overflow:visible;fill:none;stroke:#ead3a5;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 @media(max-width:400px){.return-product{min-width:88px;padding-inline:10px}}

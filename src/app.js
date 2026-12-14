@@ -481,7 +481,7 @@ decorate=function(keys){
       const returnButton=document.createElement('button');
       returnButton.type='button';
       returnButton.className='chip return-product';
-      returnButton.textContent='↶ Вернуть';
+      returnButton.innerHTML='<svg class="return-product-icon" viewBox="0 0 30 24" aria-hidden="true"><path d="M4 5h14c4.7 0 8 3.1 8 7s-3.3 7-8 7H7"></path><path d="m11 15-4 4 4 4"></path></svg><span>Вернуть</span>';
       returnButton.setAttribute('aria-label','Вернуть предыдущий товар');
       returnButton.onclick=undo;
       actions.prepend(returnButton);
